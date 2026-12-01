@@ -1,0 +1,15 @@
+/* entrada: | saida: 3 2 4 1 9 */
+int x;
+void global(int x) {
+    { int x; x = 2;
+        { int x; x = 3; output(x); }
+        output(x);
+    }
+    { int x; x = 4; output(x); }
+    output(x);
+}
+void main(void) {
+    x = 9;
+    global(1);
+    output(x);
+}

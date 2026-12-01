@@ -1,0 +1,21 @@
+/* entrada: | saida: 0 1 2 3 */
+int sinal(int x) {
+    if (x == 0) return 0;
+    if (x != 0) return 1;
+}
+
+int classe(int x) {
+    if (2 != x) {
+        return 2;
+    }
+    if (x == 2) {
+        return 3;
+    }
+}
+
+void main(void) {
+    output(sinal(0));
+    output(sinal(3));
+    output(classe(1));
+    output(classe(2));
+}

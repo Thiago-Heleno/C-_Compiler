@@ -1,0 +1,14 @@
+/* entrada: | saida: 11 26 7 6 99 */
+int par(int a, int b) { return a * 10 + b; }
+void main(void) {
+    int i;
+    int v[3];
+    i = 0;
+    v[1] = 99;
+    v[i] = (i = 1) + 5;
+    output(par(i, i = 1));
+    output(par(i = 2, par(0, v[0])));
+    output(i + (i = 5));
+    output(v[0]);
+    output(v[1]);
+}

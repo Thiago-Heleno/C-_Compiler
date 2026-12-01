@@ -1,0 +1,12 @@
+/* entrada: | saida: 2 3 */
+void main(void) {
+    int ifelse;
+    int Ifelse;
+    ifelse = 2;
+    Ifelse = 3;
+    /* As palavras if e return e o simbolo @
+       estao dentro do comentario. **/
+    if (1) if (0) output(1); else output(ifelse);
+    if (0) ; else { output/**/(Ifelse); }
+    return;
+}

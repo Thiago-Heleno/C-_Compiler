@@ -1,0 +1,2 @@
+/* linha 2: a ultima declaracao */
+void outra(void) {}

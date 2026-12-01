@@ -1,0 +1,3 @@
+/* entrada: 0 | trap: indice_negativo */
+int le(int v[], int i) { return v[i]; }
+void main(void) { int a[1]; output(le(a, input() - 1)); }

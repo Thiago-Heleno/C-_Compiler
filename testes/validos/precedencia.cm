@@ -1,0 +1,18 @@
+/* entrada: | saida: 7 9 2 1 0 1 1 1 0 6 6 -2 */
+void main(void) {
+    int a;
+    int b;
+    output(1 + 2 * 3);
+    output((1 + 2) * 3);
+    output(20 / 5 / 2);
+    output(4 - 2 - 1);
+    output(2 > 2);
+    output(2 >= 2);
+    output(2 <= 2);
+    output(1 != 0);
+    output((1 < 2) == 0);
+    a = b = 6;
+    output(a);
+    output(b);
+    output((0 - 7) / 3);
+}

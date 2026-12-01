@@ -1,0 +1,2 @@
+/* linha 3: inesperado "fim de arquivo" */
+void main(void) {

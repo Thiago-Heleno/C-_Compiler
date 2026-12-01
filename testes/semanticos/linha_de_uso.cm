@@ -1,0 +1,7 @@
+/* linha 5: identificador "ausente" */
+void main(void) {
+    output(
+        1 +
+        ausente
+    );
+}

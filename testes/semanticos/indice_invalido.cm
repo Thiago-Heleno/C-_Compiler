@@ -1,0 +1,2 @@
+/* linha 2: indice deve ser inteiro */
+void main(void) { int a[2]; a[output(1)] = 0; }

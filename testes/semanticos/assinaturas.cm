@@ -1,0 +1,7 @@
+/* linha 4: tipo de argumento | linha 5: quantidade de argumentos | linha 6: quantidade de argumentos */
+void f(int a[], int x) {}
+void main(void) {
+    int a[2]; f(1, 2);
+    input(1);
+    output();
+}

@@ -1,0 +1,4 @@
+/* linha 4: esperado ";" */
+void main(void) {
+    int dados[2]
+}

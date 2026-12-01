@@ -1,0 +1,35 @@
+
+---- TABELA DE SIMBOLOS ----
+Nome                 Tipo       Categoria    Linha  Escopo
+input                int        funcao       0      global
+output               void       funcao       0      global
+main                 void       funcao       2      global
+x                    int        var          3      main()
+
+---- AST ----
+programa
+  funcao void main
+    bloco
+      declaracao int x
+      =
+        x
+        +
+          1
+          *
+            2
+            3
+      chamada output
+        x
+
+---- CODIGO INTERMEDIARIO ----
+func main
+local x@1
+t1 = 1
+t2 = 2
+t3 = 3
+t4 = t2 * t3
+t5 = t1 + t4
+x@1 = t5
+t6 = x@1
+output t6
+endfunc

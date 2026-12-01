@@ -1,0 +1,3 @@
+/* linha 3: tipo de argumento */
+void f(int a[]) {}
+void main(void) { int a[1]; f((a)); }

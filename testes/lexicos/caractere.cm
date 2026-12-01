@@ -1,0 +1,6 @@
+/* linha 5: "@" */
+void main(void) {
+    /* comentario com
+       duas linhas */
+    @;
+}

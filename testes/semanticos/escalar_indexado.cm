@@ -1,0 +1,2 @@
+/* linha 2: nao e um vetor */
+void main(void) { int x; x[0] = 0; }
