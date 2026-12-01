@@ -1,236 +1,537 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}
+\documentclass[12pt,a4paper]{article}
 \usepackage[brazil]{babel}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage[a4paper,top=24mm,bottom=23mm,left=24mm,right=24mm]{geometry}
-\usepackage{booktabs,tabularx}
-\usepackage{xcolor,listings}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+}{
+  \IfFileExists{C:/Windows/Fonts/times.ttf}{
+    \setmainfont[
+      Path=C:/Windows/Fonts/,
+      BoldFont=timesbd.ttf,
+      ItalicFont=timesi.ttf,
+      BoldItalicFont=timesbi.ttf
+    ]{times.ttf}
+  }{
+    \setmainfont[
+      BoldFont=texgyretermes-bold.otf,
+      ItalicFont=texgyretermes-italic.otf,
+      BoldItalicFont=texgyretermes-bolditalic.otf
+    ]{texgyretermes-regular.otf}
+  }
+}
+\usepackage[top=3cm,left=3cm,bottom=2cm,right=2cm,headheight=14pt]{geometry}
+\usepackage{setspace,fancyhdr,titlesec,indentfirst,needspace}
+\usepackage{booktabs,tabularx,graphicx,listings,caption}
+\usepackage[round,authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
 
-\definecolor{azul}{HTML}{173854}
-\definecolor{cinza}{HTML}{F4F6F8}
 \hypersetup{
   pdftitle={Compilador para a linguagem C-},
   pdfauthor={Enzo Baldinotti Ravanelli e Thiago Sole Gomes}
 }
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{2em}
-\renewcommand{\arraystretch}{1.16}
+\clubpenalty=10000
+\widowpenalty=10000
+\brokenpenalty=10000
+\renewcommand{\arraystretch}{1.15}
+\setcounter{tocdepth}{2}
+\titleformat{\section}{\normalfont\bfseries}{\thesection}{1em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\centering}{}{0pt}{\MakeUppercase}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\graphicspath{{imagens/}}
+\DeclareCaptionLabelSeparator{travessao}{\space\textendash\space}
+\captionsetup{font={small,singlespacing},labelsep=travessao}
+\AtBeginDocument{\renewcommand{\lstlistingname}{Código}}
 \lstset{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize\linespread{1}\selectfont,
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
   breaklines=true,
   breakatwhitespace=true,
-  backgroundcolor=\color{cinza},
-  xleftmargin=5pt,
-  xrightmargin=5pt,
+  breakindent=1em,
+  postbreak=\mbox{\scriptsize\(\hookrightarrow\)\space},
+  captionpos=t,
+  numberstyle=\normalfont\scriptsize,
+  numbersep=7pt,
+  xleftmargin=2.5em,
   aboveskip=6pt,
-  belowskip=6pt
+  belowskip=2pt
 }
+
 \newcommand{\codigo}[1]{\texttt{#1}}
 \newcommand{\cmenos}{C\ensuremath{-}}
+\newcommand{\trecho}[4]{%
+  \par\noindent
+  \begin{minipage}{\linewidth}
+    \lstinputlisting[caption={#4},firstline=#2,lastline=#3,firstnumber=#2,numbers=left]{../#1}%
+    \noindent{\small Fonte: \path{#1}, linhas #2 a #3.}\par
+  \end{minipage}\par\smallskip
+}
 
 \begin{document}
+\special{pdf:minorversion 7}
 \hypersetup{pageanchor=false}
-\begin{titlepage}
-  \centering
-  {\large Universidade Federal de São Paulo\par}
-  \vspace{4mm}
-  {Disciplina de Compiladores\par}
-  \vspace{28mm}
-  {\large\color{azul} Projeto final\par}
-  \vspace{5mm}
-  {\Huge\bfseries Compilador para a linguagem \cmenos\par}
-  \vspace{8mm}
-  {\color{azul}\rule{26mm}{0.6pt}\par}
-  \vspace{12mm}
-  {\large Enzo Baldinotti Ravanelli\par}
-  \vspace{2mm}
-  {\large Thiago Sole Gomes\par}
-  \vspace{10mm}
-  {Prof.~Dr.~Rodrigo Colnago Contreras\par}
-  \vfill
-  {2026\par}
-\end{titlepage}
-\hypersetup{pageanchor=true}
-
-\section{Arquitetura do compilador}
-
-O compilador lê um arquivo em \cmenos, a linguagem didática definida no
-Apêndice A de Louden \cite{louden}. A implementação usa C99, Flex e Bison.
-Para um programa válido, imprime a tabela de símbolos, a árvore sintática
-abstrata (AST) e o código intermediário de três endereços (TAC), na ordem
-pedida no enunciado \cite{enunciado}.
-
+\thispagestyle{empty}
 \begin{center}
-\small
-Fonte \(\longrightarrow\) tokens \(\longrightarrow\) AST
-\(\longrightarrow\) análise semântica \(\longrightarrow\) TAC
+  \includegraphics[width=4.6cm]{unifesp.png}\par
+  \vspace{5mm}
+  Universidade Federal de São Paulo\par
+  Instituto de Ciência e Tecnologia\par
+  \vspace{22mm}
+  Enzo Baldinotti Ravanelli\par
+  Thiago Sole Gomes\par
+  \vfill
+  {\bfseries Compilador para a linguagem \cmenos\par}
+  \vfill
+  São José dos Campos\par
+  2026\par
 \end{center}
 
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Arquivo} & \textbf{Responsabilidade e pontos de entrada} \\
-\midrule
-\codigo{flex.l} & Define as regras léxicas usadas por \codigo{yylex}, função
-gerada pelo Flex. \codigo{falha\_lexica} registra o lexema e a linha. \\
-\codigo{bison.y} & Define a gramática e as ações que produzem a AST em
-\codigo{yyparse}. A função \codigo{main} abre o arquivo e coordena as etapas. \\
-\codigo{utils.h}, \codigo{ast.c} & Definem as estruturas compartilhadas.
-\codigo{novo\_no} cria os nós e \codigo{imprime\_ast} percorre a árvore para exibição. \\
-\codigo{semantica.c} & \codigo{analisa\_programa} percorre a AST, registra as
-declarações e verifica a validade de expressões e comandos. \\
-\codigo{codigo.c} & \codigo{gera\_codigo} percorre a AST validada e emite o TAC. \\
-\bottomrule
-\end{tabularx}
-
-\subsection{Análise léxica}
-
-O scanner reconhece palavras reservadas, identificadores formados por letras,
-números decimais, operadores e delimitadores. Cada token repassa sua linha ao
-parser. O estado \codigo{COMENTARIO} consome comentários \codigo{/* ... */}
-mesmo quando atravessam linhas. Um lexema inválido ou um comentário aberto
-até o fim do arquivo encerra a leitura com um diagnóstico léxico.
-
-\subsection{Análise sintática e AST}
-
-O Bison reconhece a estrutura do programa. As produções de expressão definem
-a precedência dos operadores, e o \codigo{else} associa-se ao \codigo{if}
-mais próximo. As ações da gramática criam nós como função, bloco, declaração,
-atribuição, operador e chamada. A estrutura \codigo{NoAST} guarda o tipo do
-nó, sua linha, até três filhos e o ponteiro para o próximo nó de uma lista.
-Um \codigo{if}, por exemplo, tem como filhos a condição, o ramo verdadeiro
-e, quando presente, o ramo \codigo{else}.
-
-\newpage
-\section{Análise semântica e geração de código}
-
-\subsection{Tabela de símbolos e escopos}
-
-A tabela é uma lista encadeada. Cada símbolo referencia o nó da sua
-declaração e guarda a identificação do escopo. A impressão mostra nome,
-tipo, categoria, linha e escopo. O analisador registra as declarações na
-ordem em que aparecem. A função é registrada antes de analisar seu corpo,
-o que permite chamadas recursivas.
-
-\codigo{insere\_simbolo} rejeita nomes repetidos no mesmo escopo.
-\codigo{busca\_simbolo\_visivel} procura primeiro no escopo atual e depois
-nos escopos que o envolvem. Parâmetros e variáveis do bloco principal
-da função compartilham um escopo. Em um bloco interno, uma declaração pode
-usar o mesmo nome de uma declaração externa. Cada uso fica associado ao
-símbolo encontrado na busca.
-
-\subsection{Verificações semânticas}
-
-\begin{itemize}
-  \setlength{\itemsep}{3pt}
-  \item \codigo{verifica\_expressao} valida operandos, atribuições e índices.
-  Operações aritméticas e relacionais exigem operandos inteiros. O índice de
-  um vetor também deve ser inteiro.
-  \item \codigo{verifica\_chamada} compara a quantidade e os tipos dos argumentos
-  com os parâmetros declarados. Um parâmetro \codigo{int a[]} recebe um
-  identificador de vetor por referência.
-  \item \codigo{verifica\_comando} verifica condições e retornos. A análise exige
-  um valor inteiro nos retornos de funções \codigo{int} e rejeita expressões
-  devolvidas por funções \codigo{void}.
-  \item \codigo{analisa\_programa} registra \codigo{int input(void)} e
-  \codigo{void output(int x)} no escopo global e exige
-  \codigo{void main(void)} como última declaração.
-\end{itemize}
-
-\subsection{Código intermediário de três endereços}
-
-\codigo{gera\_expressao} visita os operandos e emite uma instrução por
-operação. Cada resultado intermediário recebe um temporário, como
-\codigo{t4}. \codigo{gera\_comando} emite rótulos, desvios condicionais e
-retornos. O nome \codigo{x@1} identifica a declaração de \codigo{x}
-no escopo de número 1, preservando a distinção entre declarações de mesmo
-nome em blocos diferentes.
-
-Na atribuição a um elemento de vetor, o índice é calculado antes do lado
-direito. O TAC inclui um desvio para interromper a execução se um índice for
-negativo. Chamadas passam inteiros por valor com \codigo{arg} e vetores por
-referência com \codigo{argref}. O gerador conserva as operações explícitas
-do programa, inclusive quando seus operandos são literais.
-
-\newpage
-\section{Exemplo de entrada e saída}
-
-O arquivo \codigo{testes/validos/estrutura.cm} declara \codigo{x}, atribui o
-resultado de \codigo{1 + 2 * 3} e o envia a \codigo{output}. O comentário
-inicial informa à suíte de testes a saída esperada.
-
-\begin{lstlisting}[language=C]
-/* entrada: | saida: 7 */
-void main(void) {
-    int x;
-    x = 1 + 2 * 3;
-    output(x);
-}
-\end{lstlisting}
-
-Na tabela, \codigo{x} é uma variável inteira da linha 3 no escopo de
-\codigo{main}. Na AST, \codigo{*} é filho de \codigo{+}. Por isso, o TAC emite
-a multiplicação em \codigo{t4} antes da soma em \codigo{t5}. O executor dos
-testes interpreta o TAC e confere que \codigo{output} recebe \codigo{7}.
-
-\lstinputlisting[basicstyle=\ttfamily\footnotesize,firstline=2]{saidas/estrutura.txt}
-
-\newpage
-\section{Diagnósticos, testes e limitações}
-
-O scanner interrompe a leitura no primeiro erro léxico. Ao ler
-\codigo{comentario\_aberto.cm}, ele aponta o início do comentário na linha 3.
-No parser, \codigo{yyreport\_syntax\_error} mostra o token inesperado, os
-tokens esperados e a linha. O ponto e vírgula serve para retomar a análise.
-Em \codigo{dois\_erros.cm}, isso permite apontar um \codigo{;} inesperado na
-linha 3 e um \codigo{)} na linha 4. O teste semântico
-\codigo{escopo\_encerrado.cm} acusa o uso de \codigo{x} na linha 4, após o
-fechamento do bloco em que foi declarado.
-
-A recompilação em Windows seguida de \codigo{python -B testes/executar.py}
-resultou em \textbf{53 de 53 testes aprovados}.
-
-\begin{tabularx}{\linewidth}{@{}lrX@{}}
-\toprule
-\textbf{Casos} & \textbf{Total} & \textbf{Verificação} \\
-\midrule
-Válidos & 14 & Compilação e resultado da execução do TAC pelo executor de testes. \\
-Erros léxicos & 6 & Diagnóstico, linha e código de saída. \\
-Erros sintáticos & 8 & Diagnóstico, linha e recuperação em casos selecionados. \\
-Erros semânticos & 25 & Diagnóstico, linha e rejeição do programa. \\
-\bottomrule
-\end{tabularx}
+\clearpage
+\setcounter{page}{1}
+\thispagestyle{empty}
+\begin{center}
+  Enzo Baldinotti Ravanelli\par
+  Thiago Sole Gomes\par
+  \vfill
+  {\bfseries Compilador para a linguagem \cmenos\par}
+\end{center}
+\vspace{18mm}
+\noindent\hfill
+\begin{minipage}{0.52\textwidth}
+\singlespacing
+Relatório do projeto final apresentado à disciplina de Compiladores do
+Instituto de Ciência e Tecnologia da Universidade Federal de São Paulo.
 
 \medskip
-A análise de retorno é conservadora. Ela reconhece ramos \codigo{if/else} e
-comparações complementares \codigo{==} e \codigo{!=} nos casos previstos pela
-implementação. Duas condições como \codigo{x < 0} e \codigo{x >= 0} em
-\codigo{if} separados ainda podem gerar um erro de função sem retorno, mesmo
-quando cada ramo devolve um inteiro.
+Professor: Dr. Rodrigo Colnago Contreras.
+\end{minipage}\par
+\vfill
+\begin{center}
+  São José dos Campos\par
+  2026\par
+\end{center}
 
-\section{Participação dos integrantes}
+\clearpage
+\thispagestyle{empty}
+\section*{Resumo}
+\noindent
+Este relatório documenta a implementação de um compilador para a linguagem
+didática \cmenos. O compilador foi escrito em C99, com Flex para a análise
+léxica e Bison para a análise sintática. O parser monta uma árvore sintática
+abstrata, que é percorrida para resolver nomes, verificar tipos e gerar
+código intermediário de três endereços. A tabela de símbolos usa uma lista
+encadeada, com identificação do escopo de cada declaração. O relatório
+acompanha um programa de exemplo desde os tokens até a saída intermediária
+e apresenta sua árvore em um diagrama produzido pelo Graphviz. A suíte
+de 53 casos passou no Windows e no Linux e verificou programas válidos e
+diagnósticos léxicos, sintáticos e semânticos. A comparação com a versão
+anterior confirmou as mesmas saídas e os mesmos códigos de retorno nos
+53 casos.
 
-\textbf{Enzo Baldinotti Ravanelli}\par
+\medskip
+\noindent\textbf{Palavras-chave:} compiladores. análise sintática. árvore sintática
+abstrata. tabela de símbolos. código intermediário.
+
+\clearpage
+\thispagestyle{empty}
+\tableofcontents
+\clearpage
+\hypersetup{pageanchor=true}
+
+\section{INTRODUÇÃO}
+\label{sec:introducao}
+
+O projeto implementa a linguagem \cmenos{} descrita por \citet[Apêndice A]{louden}.
+Ela inclui funções com tipos \codigo{int} e \codigo{void}, vetores inteiros,
+atribuições, expressões, desvios, laços e retornos. O enunciado pede que
+um programa válido produza a tabela de símbolos, a árvore sintática
+abstrata (AST) e o código intermediário de três endereços (TAC),
+sem otimizações \citep{contreras}. O TAC é a última saída do compilador.
+
+Neste relatório, o exemplo \path{testes/validos/estrutura.cm} liga as etapas.
+A instrução \codigo{x = 1 + 2 * 3;} permite acompanhar a precedência da
+multiplicação, a resolução do nome \codigo{x} e a ordem das instruções
+emitidas. O mesmo programa chama \codigo{output(x)} para que a suíte possa
+conferir o valor calculado.
+
+\clearpage
+\section{DESENVOLVIMENTO}
+
+\subsection{Arquitetura e compilação}
+
+O Flex recebe \path{flex.l} e gera \path{lex.yy.c}. O Bison recebe
+\path{bison.y} e gera \path{bison.tab.c} e \path{bison.tab.h}. O cabeçalho
+gerado reúne as definições dos tokens e dos valores compartilhados entre
+as duas etapas. O GCC compila esses arquivos junto com \path{ast.c},
+\path{semantica.c} e \path{codigo.c}, que usam as estruturas e os protótipos
+de \path{utils.h}. No Windows, a compilação resulta em
+\path{build/cmenos.exe}. Os comandos estão no README e podem ser
+executados na raiz do repositório.
+
+\trecho{bison.y}{332}{352}{Ponto de entrada e sequência das etapas}
+
+A função \codigo{main} recebe o caminho do programa-fonte. Quando o
+usuário passa um argumento, o código abre esse caminho diretamente,
+independentemente da extensão \codigo{.cm} ou \codigo{.txt}. Em seguida,
+\codigo{yyparse} solicita os tokens ao scanner e monta a AST. A análise
+semântica só é chamada quando o parser e o scanner terminam sem erros.
+A tabela, a árvore e o TAC são emitidos após a validação. A tabela, os
+nós e o arquivo aberto são liberados tanto no caminho de sucesso quanto
+no caminho de erro após a abertura.
+
+\subsection{Scanner}
+
+O scanner de \path{flex.l} transforma caracteres em tokens para
+\codigo{yyparse}. Por exemplo, as regras de \codigo{int} e \codigo{void}
+retornam os tokens das palavras reservadas. Como essas regras aparecem
+antes da regra de identificadores, elas vencem quando correspondem ao
+mesmo texto completo. Um identificador maior, como \codigo{inteiro},
+corresponde a mais caracteres e segue a regra de identificadores.
+
+\trecho{flex.l}{76}{93}{Regras de identificadores e números}
+
+O retorno de \codigo{yylex} indica a categoria do token. Quando o parser
+precisa do conteúdo, o scanner o coloca em \codigo{yylval}. A regra de
+identificadores copia o lexema de \codigo{yytext} para \codigo{yylval.id}.
+A regra de números usa \codigo{strtol} e só grava \codigo{yylval.ival}
+depois de validar o intervalo. A última regra do trecho captura sequências
+inválidas como \codigo{valor2} e \codigo{meu\_valor}.
+
+Na linha 4 de \path{estrutura.cm}, o scanner reconhece nesta ordem
+\codigo{T\_ID(x)}, \codigo{T\_ASSIGN}, \codigo{T\_INT(1)}, \codigo{T\_MAIS},
+\codigo{T\_INT(2)}, \codigo{T\_MULT}, \codigo{T\_INT(3)} e \codigo{T\_SEMI}.
+
+Para cada token, \codigo{YY\_USER\_ACTION} preenche \codigo{yylloc} com
+a linha corrente, que o parser pode recuperar ao construir um nó.
+
+\trecho{flex.l}{27}{46}{Estado usado para consumir comentários}
+
+Ao encontrar \codigo{/*}, o scanner guarda a linha de abertura e entra
+no estado \codigo{COMENTARIO}. Nesse estado, ele consome o conteúdo,
+incrementa a linha a cada quebra e volta ao estado inicial ao ler
+\codigo{*/}. Se o arquivo acabar primeiro, \codigo{falha\_lexica} indica
+a linha de abertura. O indicador \codigo{erro\_lexico} faz com que o
+compilador trate a interrupção do scanner como falha da compilação.
+
+\subsection{Parser}
+
+Em \path{bison.y}, as produções definem a ordem e a combinação dos tokens
+da linguagem. O símbolo inicial \codigo{programa} transforma a lista de
+declarações em uma raiz \codigo{AST\_PROGRAMA}. Cada redução pode executar
+uma ação em C para criar um nó ou devolver uma lista já construída.
+
+\trecho{bison.y}{37}{57}{Tipos dos valores e declaração dos tokens}
+
+As declarações \codigo{\%token} seguem a forma do exemplo da disciplina,
+com um token por linha. \codigo{<id>} e \codigo{<ival>} indicam os campos
+da \codigo{\%union} que o scanner preenche para um identificador e um
+literal inteiro. Palavras reservadas e delimitadores são identificados
+pelo próprio token. Os textos legíveis dos diagnósticos são definidos
+em \codigo{nome\_token}. Por exemplo, essa função apresenta
+\codigo{T\_INT} como \codigo{numero} na lista de tokens esperados.
+
+\trecho{bison.y}{205}{208}{Produção de uma atribuição}
+
+Na produção \codigo{var T\_ASSIGN expressao}, \codigo{\$1} é o valor
+produzido por \codigo{var} e \codigo{\$3} é o nó da expressão à direita.
+\codigo{@2.first\_line} fornece a linha do token \codigo{T\_ASSIGN}.
+A ação atribui a \codigo{\$\$} o resultado da produção, um nó com o
+destino como primeiro filho e a expressão como segundo filho.
+
+\trecho{bison.y}{237}{247}{Precedência e associatividade das expressões aritméticas}
+
+A multiplicação pertence a \codigo{termo}, que entra como operando de
+\codigo{soma\_expressao}. Em \codigo{1 + 2 * 3}, o termo \codigo{2 * 3}
+forma uma subárvore antes de virar o operando direito da soma. A
+recursão à esquerda nas duas produções mantém a associação à esquerda
+entre operadores da mesma precedência. A produção de \codigo{fator}
+permite alterar o agrupamento com parênteses.
+
+\trecho{bison.y}{174}{193}{Recuperação de sintaxe e associação do \texttt{else}}
+
+Na produção de seleção, \codigo{\%prec T\_LOWER\_THAN\_ELSE} dá à regra
+sem \codigo{else} uma precedência menor que a do token \codigo{T\_ELSE}.
+Isso associa o \codigo{else} ao \codigo{if} mais próximo. A produção
+\codigo{error T\_SEMI} retoma a análise no ponto e vírgula. A função
+\codigo{yyreport\_syntax\_error} registra o token encontrado, as
+alternativas esperadas e a linha. Um erro recuperado continua contando
+como falha, embora o parser possa localizar outros erros no arquivo.
+
+\subsection{Árvore sintática abstrata}
+\label{sec:ast}
+
+A AST representa as construções do programa que serão consultadas na
+análise semântica e na emissão do TAC. O nó de um operador guarda seus
+operandos como filhos. Um nó de \codigo{if} pode guardar três filhos,
+correspondentes à condição, ao ramo verdadeiro e ao ramo falso.
+
+\trecho{utils.h}{17}{36}{Representação dos nós e das listas da AST}
+
+O vetor \codigo{filho} guarda os componentes de um nó. O campo
+\codigo{proximo} liga elementos de uma lista, como declarações,
+comandos ou argumentos. Em um bloco, \codigo{filho[0]} aponta para a
+primeira declaração local e \codigo{filho[1]} aponta para o primeiro
+comando. \codigo{ListaAST} guarda o primeiro e o último elemento para
+que \codigo{anexa\_no} acrescente novos nós em ordem sem percorrer
+a lista inteira.
+
+\trecho{ast.c}{7}{18}{Criação e registro de um nó}
+
+\codigo{novo\_no} registra cada alocação em uma lista auxiliar pelo campo
+\codigo{proximo\_alocado}. Isso permite que \codigo{libera\_ast} libere
+também nós descartados pela recuperação de erros. Para imprimir a AST,
+\codigo{imprime\_ast} percorre a lista de nós no mesmo nível e chama a si
+mesma com mais dois espaços para os filhos.
+
+\Needspace{15\baselineskip}
+\begin{figure}[!htbp]
+  \centering
+  \caption{AST emitida para o programa \texttt{estrutura.cm}}
+  \label{fig:ast}
+  \includegraphics[width=0.80\linewidth,height=10.4cm,keepaspectratio]{ast-estrutura.pdf}
+  \par\smallskip
+  {\small Fonte: saída do compilador para \texttt{estrutura.cm},
+  diagramada com o Graphviz.\par}
+\end{figure}
+
+A Figura~\ref{fig:ast} representa os 13 nós e as 12 ligações da saída
+textual. Da raiz \codigo{programa}, chega-se à função \codigo{main} e ao
+seu bloco. O bloco contém a declaração de \codigo{x}, a atribuição e a
+chamada a \codigo{output}. Na atribuição, \codigo{x} é o destino e o
+operador \codigo{+} é a raiz do valor. O ramo direito de \codigo{+} é
+a multiplicação, com \codigo{2} e \codigo{3} como filhos. Essa organização
+explica a sequência de instruções discutida na
+Seção~\ref{sec:tac}.
+
+\subsection{Tabela de símbolos}
+
+Em \path{utils.h}, cada \codigo{Simbolo} guarda uma referência ao nó da
+declaração, o número do escopo e o ponteiro \codigo{prox} para o próximo
+símbolo. O tipo e a linha podem ser lidos da própria declaração. O
+primeiro símbolo da lista é acessado por \codigo{cabeca.prox}, e
+\codigo{ultimo} aponta para a cauda.
+
+\trecho{semantica.c}{40}{54}{Inserção no fim da lista encadeada de símbolos}
+
+O enunciado permite uma lista encadeada para a tabela de símbolos
+\citep{contreras}. A estrutura escolhida é suficiente para os exemplos
+do projeto e permite imprimir os símbolos na ordem de registro. Depois
+da verificação de duplicidade, os dois ajustes em \codigo{ultimo}
+acrescentam o símbolo em tempo constante. A verificação de duplicidade,
+por sua vez, percorre a lista e tem custo linear. A mesma busca linear
+é reutilizada na resolução de nomes.
+
+\trecho{semantica.c}{56}{67}{Busca de um nome do escopo atual para o global}
+
+\codigo{busca\_simbolo\_visivel} começa no escopo corrente, procura pelo
+nome e pelo identificador de escopo e sobe pelo ponteiro \codigo{pai}.
+Assim, uma declaração em um bloco interno pode ocultar uma declaração
+externa de mesmo nome. Ao encontrar um símbolo, a função o armazena em
+\codigo{no->simbolo}. No exemplo, tanto a atribuição quanto o argumento
+de \codigo{output} são ligados à declaração da linha 3. Essa ligação
+permite ao gerador distinguir variáveis com o mesmo nome em escopos
+diferentes.
+
+\subsection{Análise semântica}
+
+\codigo{analisa\_programa} percorre as declarações na ordem do fonte.
+Uma função fica disponível antes da análise do seu corpo, o que permite
+recursão. Os parâmetros são declarados no mesmo escopo das variáveis do
+bloco externo da função. Os blocos internos recebem escopos próprios.
+
+\trecho{semantica.c}{269}{276}{Registro das funções predefinidas}
+
+A análise registra \codigo{int input(void)} e \codigo{void output(int x)}
+no escopo global. Ambas aparecem na tabela na linha 0. A última
+declaração do programa precisa ser \codigo{void main(void)}.
+\codigo{verifica\_chamada} resolve o nome, verifica que o símbolo é
+uma função e percorre em paralelo a lista de argumentos e a de
+parâmetros. A quantidade e o tipo precisam coincidir. Um parâmetro
+\codigo{int a[]} exige um identificador de vetor sem índice. No exemplo,
+\codigo{output(x)} tem um argumento inteiro, correspondente ao único
+parâmetro de \codigo{output}.
+
+\trecho{semantica.c}{155}{171}{Verificação de operandos e atribuições}
+
+\codigo{verifica\_expressao} retorna o tipo de cada subexpressão.
+Para a atribuição e os operadores, ela exige dois operandos inteiros e
+propaga erros anteriores para evitar diagnósticos repetidos. A avaliação
+de expressões constantes permite detectar divisores iguais a zero nessa
+etapa. No programa principal do relatório, os operandos de
+\codigo{+} e \codigo{*} são inteiros e \codigo{x} também é inteiro,
+logo a atribuição passa na análise.
+
+A análise também verifica os tipos dos índices, das condições e
+dos retornos. Para funções \codigo{int}, \codigo{verifica\_bloco}
+considera se ainda há algum caminho até o fim. Reconhece condições
+constantes, ramos \codigo{if/else} e o caso de dois \codigo{if}
+consecutivos que testam a mesma variável com \codigo{==} e \codigo{!=}
+contra o mesmo literal. A análise ainda pode rejeitar uma função
+que sempre retorna quando isso depende de outras combinações, como
+\codigo{x < 0} seguido de \codigo{x >= 0} em dois \codigo{if} separados.
+
+\subsection{Geração de código intermediário}
+\label{sec:tac}
+
+\codigo{gera\_codigo} percorre a AST validada e emite as declarações
+globais e as funções. \codigo{gera\_expressao} devolve o número do
+temporário que contém o valor de cada expressão, e
+\codigo{gera\_comando} emite instruções para blocos, desvios,
+laços e retornos.
+
+\trecho{codigo.c}{73}{89}{Emissão de atribuições e operadores}
+
+Para um operador, a função visita primeiro o filho esquerdo, depois o
+direito e então escreve a operação em um temporário novo. Para a
+atribuição, ela calcula primeiro o índice do destino, quando existe,
+e avalia a expressão à direita antes de escrever o valor. O índice já
+calculado permanece associado ao destino mesmo quando a avaliação
+da expressão altera uma variável usada no índice.
+
+No exemplo, \codigo{t1}, \codigo{t2} e \codigo{t3} recebem os literais
+\codigo{1}, \codigo{2} e \codigo{3}. A multiplicação vira
+\codigo{t4 = t2 * t3}. A soma usa esse resultado em \codigo{t5 = t1 + t4}.
+Em seguida, \codigo{x@1 = t5} grava na variável declarada no escopo 1.
+O TAC carrega esse valor em \codigo{t6} e emite \codigo{output t6}.
+As duas operações aparecem no código intermediário, conforme o
+requisito de geração sem otimizações.
+
+\trecho{codigo.c}{129}{138}{Rótulos e desvios na emissão de um \texttt{while}}
+
+O rótulo de início precede a condição para que ela seja reavaliada
+a cada volta. A instrução \codigo{ifz} desvia ao rótulo final quando
+o resultado é zero. Do contrário, a execução passa pelo corpo e
+volta ao início. O gerador usa \codigo{arg} para valores,
+\codigo{argref} para referências de vetor e \codigo{call} para
+chamadas. Para acessos a vetores, o TAC inclui um desvio quando
+o índice calculado é negativo.
+
+\subsection{Exemplos, diagnósticos e testes}
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Distribuição dos casos da suíte de testes}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Caso & Quantidade \\
+    \midrule
+    Válido & 14 \\
+    Erro léxico & 6 \\
+    Erro sintático & 8 \\
+    Erro semântico & 25 \\
+    \midrule
+    Total & 53 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  Fonte: arquivos de teste do projeto.
+\end{minipage}\par\smallskip
+
+\trecho{testes/validos/estrutura.cm}{1}{6}{Programa válido usado para acompanhar as etapas}
+
+O comentário na primeira linha registra o resultado esperado pela
+suíte. O compilador imprime o TAC, e o executor de testes interpreta
+esse TAC para comparar o valor recebido por \codigo{output} com
+\codigo{7}. O \hyperref[ap:saida]{Apêndice A} contém a saída completa da
+compilação.
+
+\trecho{testes/lexicos/comentario_aberto.cm}{2}{5}{Fonte com comentário sem fechamento}
+
+O scanner aponta a linha 3, onde o comentário começou. A leitura
+é interrompida com o diagnóstico \codigo{ERRO LEXICO}.
+
+\trecho{testes/sintaticos/dois_erros.cm}{2}{5}{Fonte com dois erros sintáticos recuperáveis}
+
+A linha 3 tem um ponto e vírgula onde se esperava uma expressão.
+Depois desse delimitador, o parser retoma a análise e localiza
+o fechamento inesperado dos parênteses na linha 4.
+
+\trecho{testes/semanticos/escopo_encerrado.cm}{2}{5}{Fonte com uso de uma variável fora de seu escopo}
+
+O parser reconhece os blocos e a chamada. A busca de \codigo{x}
+na linha 4 falha porque o bloco que declara a variável já terminou.
+
+\trecho{testes/executar.py}{17}{30}{Verificação automatizada dos diagnósticos}
+
+A suíte executa o compilador como um processo separado. Para fontes
+inválidos, verifica que o código de saída é 1, que a saída padrão está
+vazia e que os diagnósticos têm a categoria, a linha e o trecho de
+mensagem esperados. Para fontes válidos, verifica a presença das três
+seções de saída e encaminha o TAC ao executor.
+
+\trecho{testes/tac.py}{98}{107}{Execução de chamadas, saídas e desvios no TAC de teste}
+
+O executor obtém os operandos da memória da função e acumula as
+saídas em \codigo{saida}. Para saltos, altera o contador de instruções
+\codigo{pc} para o rótulo de destino. Assim, a suíte pode verificar o
+efeito dos desvios e das chamadas, além do conteúdo impresso pelo
+compilador.
+
+Após a revisão, os \textbf{53 testes passaram no Windows e no Linux}.
+No Windows, a comparação caso a caso com a versão anterior conferiu os códigos de saída,
+\textit{stdout} e \textit{stderr}. A mesma fonte executada com as
+extensões \codigo{.cm} e \codigo{.txt} produziu saídas idênticas.
+
+\clearpage
+\section{CONCLUSÃO}
+
+O compilador produz a tabela de símbolos, a AST e o código intermediário
+exigidos no projeto. No exemplo acompanhado, o parser representa a
+precedência na estrutura da árvore, a análise semântica liga os usos de
+\codigo{x} à sua declaração e o gerador emite a multiplicação antes da
+soma. Os 53 casos comparados preservaram o comportamento observado após
+a revisão do scanner, do parser e do procedimento de compilação.
+
+\subsection{Participação dos integrantes}
+
+\noindent\textbf{Enzo Baldinotti Ravanelli}\par
 \vspace{7mm}
 \hrule height 0.3pt
 \vspace{3mm}
 
-\textbf{Thiago Sole Gomes}\par
+\noindent\textbf{Thiago Sole Gomes}\par
 \vspace{7mm}
 \hrule height 0.3pt
-\vspace{2mm}
 
-\begin{thebibliography}{9}
-  \bibitem{enunciado} CONTRERAS, Rodrigo Colnago.
-  \textit{Projeto Final: Compilador para a Linguagem C-}. UNIFESP, 2026.
-  Enunciado da disciplina de Compiladores.
-  \bibitem{louden} LOUDEN, Kenneth C.
-  \textit{Compiler Construction: Principles and Practice}. Boston:
-  PWS Publishing Company, 1997. Apêndice A.
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{REFERÊNCIAS}
+\begin{singlespace}
+\begin{thebibliography}{}
+  \setlength{\itemsep}{\baselineskip}
+  \bibitem[Contreras(2026)]{contreras}
+  CONTRERAS, Rodrigo Colnago. \textbf{Projeto final: compilador para a
+  linguagem C-}. São José dos Campos: Universidade Federal de São
+  Paulo, 2026. Enunciado da disciplina de Compiladores.
+
+  \bibitem[Louden(1997)]{louden}
+  LOUDEN, Kenneth C. \textbf{Compiler construction: principles and practice}.
+  Boston: PWS Publishing Company, 1997. Apêndice A.
 \end{thebibliography}
+\end{singlespace}
+
+\clearpage
+\section*{APÊNDICE A \textendash{} SAÍDA COMPLETA DO PROGRAMA DE EXEMPLO}
+\phantomsection
+\addcontentsline{toc}{section}{APÊNDICE A \textendash{} SAÍDA COMPLETA DO PROGRAMA DE EXEMPLO}
+\label{ap:saida}
+\noindent
+A listagem reproduz a tabela de símbolos, a árvore e o código de três
+endereços emitidos pelo compilador para o exemplo do relatório.
+
+\lstinputlisting[basicstyle=\ttfamily\footnotesize\linespread{1}\selectfont,
+  firstline=2,xleftmargin=0pt]{saidas/estrutura.txt}
+\noindent{\small Fonte: saída registrada em \path{entrega/saidas/estrutura.txt}.}
 \end{document}
