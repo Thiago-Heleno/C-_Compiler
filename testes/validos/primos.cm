@@ -1,0 +1,20 @@
+/* entrada: 30 | saida: 2 3 5 7 11 13 17 19 23 29 */
+int primo(int n) {
+    int d;
+    if (n < 2) return 0;
+    d = 2;
+    while (d * d <= n) {
+        if (n - n / d * d == 0) return 0;
+        d = d + 1;
+    }
+    return 1;
+}
+void main(void) {
+    int n; int i;
+    n = input();
+    i = 0;
+    while (i <= n) {
+        if (primo(i)) output(i);
+        i = i + 1;
+    }
+}

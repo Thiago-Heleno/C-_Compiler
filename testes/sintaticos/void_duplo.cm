@@ -1,0 +1,2 @@
+/* linha 2: inesperado "void" */
+void main(void void) {}

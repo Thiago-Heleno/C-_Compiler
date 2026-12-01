@@ -1,0 +1,13 @@
+/* linha 6: operandos devem ser inteiros | linha 9: operandos devem ser inteiros | linha 4: terminar sem retornar */
+int v[2];
+int
+semretorno(int x) {
+    x = v
+        +
+        1;
+    x
+        =
+        v;
+    if (x) return 1;
+}
+void main(void) {}

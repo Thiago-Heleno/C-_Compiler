@@ -1,0 +1,3 @@
+/* linha 2: nao pode ser void */
+void f(void x) {}
+void main(void) {}

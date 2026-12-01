@@ -1,0 +1,10 @@
+/* entrada: 4 | saida: 4 1 */
+int g[3];
+int f(int a[], int n) {
+    { int n; n = 1; a[0] = n; }
+    return n;
+}
+void main(void) {
+    output(f(g, input()));
+    output(g[0]);
+}

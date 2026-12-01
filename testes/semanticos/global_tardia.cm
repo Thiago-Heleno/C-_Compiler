@@ -1,0 +1,4 @@
+/* linha 2: identificador "g" */
+void f(void) { g = 1; }
+int g;
+void main(void) { f(); }

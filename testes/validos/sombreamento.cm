@@ -1,0 +1,11 @@
+/* entrada: 5 | saida: 2 10 3 8 105 */
+int f(int x) { return x + 1; }
+int dobro(int dobro) { return dobro * 2; }
+int soma(int input) { return input + 100; }
+void main(void) {
+    output(f(1));
+    { int f; f = 10; output(f); }
+    output(f(2));
+    output(dobro(4));
+    output(soma(input()));
+}

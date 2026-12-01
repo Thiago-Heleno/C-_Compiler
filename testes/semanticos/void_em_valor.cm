@@ -1,0 +1,8 @@
+/* linha 4: operandos devem ser inteiros | linha 5: tipo de argumento | linha 6: deve retornar um inteiro | linha 8: comando "while" */
+void nada(void) {}
+int f(int x) {
+    x = nada();
+    output(nada());
+    return nada();
+}
+void main(void) { while (nada()) ; }

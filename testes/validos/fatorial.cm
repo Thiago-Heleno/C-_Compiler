@@ -1,0 +1,21 @@
+/* entrada: 5 | saida: 120 120 1 */
+int fatrec(int n) {
+    if (n <= 1) return 1;
+    return n * fatrec(n - 1);
+}
+int fatiter(int n) {
+    int r;
+    r = 1;
+    while (n > 1) {
+        r = r * n;
+        n = n - 1;
+    }
+    return r;
+}
+void main(void) {
+    int n;
+    n = input();
+    output(fatrec(n));
+    output(fatiter(n));
+    output(fatrec(0));
+}

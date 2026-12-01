@@ -1,0 +1,3 @@
+/* linha 2: inesperado "float" */
+float x;
+void main(void) {}

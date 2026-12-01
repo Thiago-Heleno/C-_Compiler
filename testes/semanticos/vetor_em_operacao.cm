@@ -1,0 +1,8 @@
+/* linha 4: operandos devem ser inteiros | linha 5: operandos devem ser inteiros | linha 6: operandos devem ser inteiros */
+void f(int a[], int b[]) {
+    int x;
+    a = b;
+    x = a + 1;
+    if (a == b) ;
+}
+void main(void) {}

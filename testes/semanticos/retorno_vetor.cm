@@ -1,0 +1,3 @@
+/* linha 2: deve retornar um inteiro */
+int f(int a[]) { return a; }
+void main(void) {}

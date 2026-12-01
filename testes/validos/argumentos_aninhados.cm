@@ -1,0 +1,14 @@
+/* entrada: 10 3 | saida: 93 7 9 4 */
+int par(int a, int b) { return a * 10 + b; }
+int somatres(int a, int b, int c) { return a + b + c; }
+int ack(int m, int n) {
+    if (m == 0) return n + 1;
+    if (n == 0) return ack(m - 1, 1);
+    return ack(m - 1, ack(m, n - 1));
+}
+void main(void) {
+    output(somatres(par(1, 2), par(3, par(4, 5)), 6));
+    output(input() - input());
+    output(ack(2, 3));
+    output(ack(1, 2));
+}

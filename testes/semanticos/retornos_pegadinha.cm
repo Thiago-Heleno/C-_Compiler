@@ -1,0 +1,20 @@
+/* linha 2: terminar sem retornar | linha 5: terminar sem retornar | linha 8: terminar sem retornar | linha 11: terminar sem retornar | linha 16: terminar sem retornar */
+int verdadeiroVazio(void) {
+    if (1) ; else return 1;
+}
+int lacoFalso(void) {
+    while (1 - 1) return 1;
+}
+int elseVazio(int x) {
+    if (x) return 1; else ;
+}
+int separados(int x) {
+    if (x == 0) return 0;
+    ;
+    if (x != 0) return 1;
+}
+int emBloco(int x) {
+    { if (x == 0) return 0; }
+    if (x != 0) return 1;
+}
+void main(void) {}

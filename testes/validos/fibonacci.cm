@@ -1,0 +1,23 @@
+/* entrada: 10 | saida: 55 55 0 1 1 2 3 5 8 13 21 34 */
+int fibrec(int n) {
+    if (n < 2) return n;
+    return fibrec(n - 1) + fibrec(n - 2);
+}
+int fibiter(int n) {
+    int a; int b; int t;
+    a = 0; b = 1;
+    while (n > 0) {
+        t = a + b; a = b; b = t; n = n - 1;
+    }
+    return a;
+}
+void main(void) {
+    int n; int i; int seq[10];
+    n = input();
+    output(fibrec(n));
+    output(fibiter(n));
+    i = 0;
+    while (i < n) { seq[i] = fibiter(i); i = i + 1; }
+    i = 0;
+    while (i < n) { output(seq[i]); i = i + 1; }
+}

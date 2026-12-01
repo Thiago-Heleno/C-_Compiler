@@ -1,0 +1,4 @@
+/* linha 3: inesperado "x", esperado "(" */
+void main(void) {
+    int x; x = 1; if x output(x);
+}

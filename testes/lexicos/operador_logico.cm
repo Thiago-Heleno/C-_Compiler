@@ -1,0 +1,4 @@
+/* linha 3: "&" */
+void main(void) {
+    if (1 && 0) output(1);
+}

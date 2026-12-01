@@ -1,0 +1,7 @@
+/* entrada: | saida: 3 20 1 9 */
+int	nove	(	void	)
+{
+
+	return/**/9	;
+}
+void main(void){int x;x=3;while(x>0){if(x==2)output(x*10);else output(x);x=x-1;}output(nove());}

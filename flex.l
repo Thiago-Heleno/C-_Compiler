@@ -12,6 +12,16 @@ static int inicio_comentario;
 
 #define YY_USER_ACTION yylloc.first_line = yylloc.last_line = linha;
 
+/* Editores do Windows podem gravar a marca UTF-8 (BOM) no inicio do arquivo. */
+static void pula_bom(void)
+{
+    unsigned char bom[3];
+    if (fread(bom, 1, 3, yyin) != 3 || memcmp(bom, "\xEF\xBB\xBF", 3) != 0)
+        rewind(yyin);
+}
+
+#define YY_USER_INIT pula_bom();
+
 static int falha_lexica(const char *lexema, int numero_linha)
 {
     fprintf(stderr, "ERRO LEXICO: \"%s\" - LINHA: %d\n", lexema, numero_linha);
@@ -88,7 +98,9 @@ static int falha_lexica(const char *lexema, int numero_linha)
     return T_INT;
 }
 
-[a-zA-Z0-9_]+ {
+    /* Bytes acima de 0x7F formam caracteres UTF-8, como "c" com cedilha.
+       Entram no lexema para que a mensagem mostre a palavra inteira. */
+[a-zA-Z0-9_\x80-\xFF]+ {
     return falha_lexica(yytext, linha);
 }
 

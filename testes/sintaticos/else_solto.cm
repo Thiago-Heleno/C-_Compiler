@@ -1,0 +1,4 @@
+/* linha 3: inesperado "else" */
+void main(void) {
+    else output(1);
+}

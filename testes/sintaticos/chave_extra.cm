@@ -1,0 +1,4 @@
+/* linha 4: inesperado "}" */
+void main(void) {
+    output(1);
+}}

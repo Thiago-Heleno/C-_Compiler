@@ -1,0 +1,10 @@
+/* entrada: 4 9 2 0 8 | saida: 4 9 2 */
+void ecoa(void) {
+    int v;
+    while (1) {
+        v = input();
+        if (v == 0) return;
+        output(v);
+    }
+}
+void main(void) { ecoa(); }

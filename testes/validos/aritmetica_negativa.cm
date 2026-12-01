@@ -1,0 +1,15 @@
+/* entrada: | saida: -3 -3 3 -2 0 -1 1 1 0 -2147483648 */
+void main(void) {
+    int a;
+    a = 0 - 7;
+    output(a / 2);
+    output(7 / (0 - 2));
+    output(a / (0 - 2));
+    output((0 - 6) / 3);
+    output(0 / 5);
+    output(a - a / 2 * 2);
+    output(a < 0);
+    output(0 - 1 >= 0 - 1);
+    output(a > 0 - 7);
+    output(0 - 2147483647 - 1);
+}

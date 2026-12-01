@@ -1,0 +1,4 @@
+/* linha 3: divisao por zero */
+void main(void) {
+    if (0) output(1 / 0);
+}

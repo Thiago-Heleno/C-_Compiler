@@ -1,0 +1,4 @@
+/* linha 2: declaracao duplicada | linha 3: declaracao duplicada */
+int input(void) { return 1; }
+void output(int x) {}
+void main(void) {}

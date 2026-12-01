@@ -1,0 +1,7 @@
+/* entrada: | saida: 2147483647 7 0 10 */
+void main(void) {
+    output(2147483647);
+    output(007);
+    output(0000);
+    output(010);
+}

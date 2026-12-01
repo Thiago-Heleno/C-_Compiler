@@ -1,0 +1,11 @@
+/* linha 3: inesperado ";" | linha 7: inesperado "=" | linha 10: inesperado "int" */
+int f(int x) {
+    x = (x + 1;
+    return x;
+}
+void main(void) {
+    output(f(1)) = 2;
+    output(f(1));
+    ;
+    int tarde;
+}

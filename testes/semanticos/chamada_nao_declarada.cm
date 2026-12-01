@@ -1,0 +1,4 @@
+/* linha 3: identificador "calcula" | linha 3: identificador "y" */
+void main(void) {
+    calcula(y);
+}

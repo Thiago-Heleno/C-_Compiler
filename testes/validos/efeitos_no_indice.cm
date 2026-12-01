@@ -1,0 +1,12 @@
+/* entrada: | saida: 10 3 4 */
+int c;
+int conta(void) { c = c + 1; return c - 1; }
+void main(void) {
+    int v[3];
+    c = 0;
+    v[conta()] = conta() * 10;
+    output(v[0]);
+    v[conta()] = conta();
+    output(v[2]);
+    output(c);
+}

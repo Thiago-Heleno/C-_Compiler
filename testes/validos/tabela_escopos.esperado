@@ -1,0 +1,63 @@
+---- TABELA DE SIMBOLOS ----
+Nome Tipo Categoria Linha Escopo
+input int funcao 0 global
+output void funcao 0 global
+g int[] var 2 global
+f int funcao 3 global
+a int[] parametro 3 f()
+n int parametro 3 f()
+n int var 4 f()/bloco2
+main void funcao 7 global
+programa
+  declaracao int g[3]
+  funcao int f
+    parametro int a[]
+    parametro int n
+    bloco
+      bloco
+        declaracao int n
+        =
+          n
+          1
+        =
+          indice a
+            0
+          n
+      return
+        n
+  funcao void main
+    bloco
+      chamada output
+        chamada f
+          g
+          chamada input
+      chamada output
+        indice g
+          0
+global g@0[3]
+func f
+paramref a@1
+param n@1
+local n@2
+t1 = 1
+n@2 = t1
+t2 = 0
+ifneg t2 goto indice_negativo
+t3 = n@2
+a@1[t2] = t3
+t4 = n@1
+return t4
+endfunc
+func main
+argref g@0
+t5 = input
+arg t5
+t6 = call f, 2
+output t6
+t7 = 0
+ifneg t7 goto indice_negativo
+t8 = g@0[t7]
+output t8
+endfunc
+indice_negativo:
+trap indice_negativo

@@ -1,0 +1,6 @@
+/* linha 4: divisao por zero | linha 5: divisao por zero */
+void main(void) {
+    int x; x = 4;
+    output(x / (2 < 1));
+    output(x / (3 - 1 - 2) * 5);
+}

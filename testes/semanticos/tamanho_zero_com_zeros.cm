@@ -1,0 +1,4 @@
+/* linha 3: tamanho do vetor */
+void main(void) {
+    int v[000];
+}

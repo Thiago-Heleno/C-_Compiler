@@ -1,0 +1,3 @@
+/* linha 3: inesperado "void" */
+int f(void) { return 1; }
+void main(void) { output(f(void)); }

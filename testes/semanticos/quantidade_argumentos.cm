@@ -1,0 +1,8 @@
+/* linha 5: quantidade de argumentos | linha 6: quantidade de argumentos | linha 7: quantidade de argumentos */
+void nada(void) {}
+int dois(int a, int b) { return a + b; }
+void main(void) {
+    nada(1);
+    output(dois(1));
+    output(dois(1, 2, 3));
+}

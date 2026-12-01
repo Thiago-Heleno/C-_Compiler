@@ -1,0 +1,10 @@
+/* entrada: | saida: 8 */
+void main(void) {
+    int x;
+    x = 0;
+    while (0) output(1);
+    while (x) ;
+    if (1) ; else output(9);
+    if (0) output(9);
+    output(8);
+}

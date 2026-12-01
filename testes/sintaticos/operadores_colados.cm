@@ -1,0 +1,9 @@
+/* linha 4: inesperado "=" | linha 5: inesperado "=" | linha 6: inesperado "-" | linha 7: inesperado "/" | linha 8: inesperado "=" */
+void main(void) {
+    int x; x = 1;
+    if (x <== 1) x = 2;
+    x === 1;
+    x = 5 - -3;
+    x = 1 */ 2;
+    if (x </**/= 1) x = 2;
+}

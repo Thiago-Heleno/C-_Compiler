@@ -15,8 +15,9 @@ ERROS = {"lexicos": "LEXICO", "sintaticos": "SINTATICO", "semanticos": "SEMANTIC
 
 
 def verifica(compilador, fonte):
-    comentario = fonte.read_text(encoding="utf-8").splitlines()[0][2:-2].strip()
-    processo = subprocess.run([compilador, fonte], capture_output=True, text=True, timeout=10)
+    comentario = fonte.read_text(encoding="utf-8-sig").splitlines()[0][2:-2].strip()
+    processo = subprocess.run([compilador, fonte], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=10)
     grupo = fonte.parent.name
     if grupo in ERROS:
         assert processo.returncode == 1 and not processo.stdout, "fonte invalida aceita ou com saida parcial"

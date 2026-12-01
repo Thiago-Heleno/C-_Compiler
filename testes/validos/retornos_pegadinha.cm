@@ -1,0 +1,19 @@
+/* entrada: | saida: 0 1 9 2 */
+int igual(int x) {
+    if (x == 007) return 0;
+    if (x != 7) return 1;
+}
+int aninhado(void) {
+    { { return 9; } }
+    output(100);
+}
+int depois(int x) {
+    return x;
+    x = x + 1;
+}
+void main(void) {
+    output(igual(7));
+    output(igual(8));
+    output(aninhado());
+    output(depois(2));
+}

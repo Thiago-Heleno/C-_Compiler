@@ -1,0 +1,4 @@
+/* linha 3: "int8" */
+void main(void) {
+    int8 x;
+}

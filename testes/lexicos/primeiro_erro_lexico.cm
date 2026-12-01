@@ -1,0 +1,5 @@
+/* linha 3: "$" */
+void main(void) {
+    int $a;
+    int #b;
+}

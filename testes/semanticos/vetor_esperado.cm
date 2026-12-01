@@ -1,0 +1,8 @@
+/* linha 5: tipo de argumento | linha 6: tipo de argumento | linha 7: tipo de argumento */
+void f(int v[]) {}
+void main(void) {
+    int x; int a[2];
+    f(x);
+    f(a[0]);
+    f(1 + 2);
+}

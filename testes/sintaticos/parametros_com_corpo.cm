@@ -1,0 +1,7 @@
+/* linha 2: inesperado "VOID" | linha 3: inesperado "void" | linha 4: inesperado ")" | linha 6: inesperado ")" */
+void a(VOID) { output(1); }
+void b(void void) { output(2); }
+int c() { return 3; }
+void main(void) {
+    output(1 + );
+}

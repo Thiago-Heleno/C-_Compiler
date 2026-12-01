@@ -1,0 +1,16 @@
+/* entrada: | saida: 3 6 9 12 4 */
+int contador;
+int tabela[4];
+void registra(int valor) {
+    tabela[contador] = valor;
+    contador = contador + 1;
+}
+void main(void) {
+    int i;
+    contador = 0;
+    i = 1;
+    while (i <= 4) { registra(i * 3); i = i + 1; }
+    i = 0;
+    while (i < contador) { output(tabela[i]); i = i + 1; }
+    output(contador);
+}

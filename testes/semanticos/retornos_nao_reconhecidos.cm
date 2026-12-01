@@ -1,0 +1,21 @@
+/* linha 2: terminar sem retornar | linha 5: terminar sem retornar | linha 8: terminar sem retornar | linha 12: terminar sem retornar | linha 16: terminar sem retornar | linha 20: terminar sem retornar */
+int laco(int x) {
+    while (x) return 1;
+}
+int falso(void) {
+    if (0) return 1;
+}
+int vetor(int v[]) {
+    if (v[0] == 0) return 0;
+    if (v[0] != 0) return 1;
+}
+int ordem(int x) {
+    if (x < 0) return 0;
+    if (x >= 0) return 1;
+}
+int repetida(int x) {
+    if (x == 0) return 0;
+    if (x == 0) return 1;
+}
+int vazia(void) {}
+void main(void) {}

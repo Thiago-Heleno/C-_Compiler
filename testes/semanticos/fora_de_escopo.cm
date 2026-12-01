@@ -1,0 +1,7 @@
+/* linha 6: identificador "p" | linha 7: identificador "local" */
+int f(int p) {
+    int local;
+    local = p; return local;
+}
+void main(void) { output(p);
+    output(local); }

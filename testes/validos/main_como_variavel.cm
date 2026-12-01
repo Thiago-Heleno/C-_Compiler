@@ -1,0 +1,3 @@
+/* entrada: | saida: 1 2 */
+int Main(void) { return 1; }
+void main(void) { int main; main = 2; output(Main()); output(main); }

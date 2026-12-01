@@ -1,0 +1,4 @@
+/* linha 3: declaracao duplicada */
+int f(void) { return 1; }
+int f;
+void main(void) {}

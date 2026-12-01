@@ -1,0 +1,10 @@
+/* linha 4: inesperado "else" | linha 7: inesperado ")" */
+void main(void) {
+    int x;
+    { else x = 1; }
+    x = 2;
+    while (x) {
+        ) ;
+        x = 0;
+    }
+}

@@ -1,0 +1,4 @@
+/* linha 3: "açao" */
+void main(void) {
+    int açao;
+}

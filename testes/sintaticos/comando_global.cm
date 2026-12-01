@@ -1,0 +1,4 @@
+/* linha 3: inesperado "x" */
+int x;
+x = 1;
+void main(void) {}

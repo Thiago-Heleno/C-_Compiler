@@ -1,0 +1,7 @@
+/* linha 5: operandos devem ser inteiros | linha 6: tipo de argumento */
+int x;
+void main(void) {
+    int x[2];
+    x = 1;
+    output(x);
+}

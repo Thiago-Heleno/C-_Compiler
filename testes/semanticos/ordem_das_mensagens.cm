@@ -1,0 +1,4 @@
+/* linha 2: tipo de argumento | linha 3: identificador "y" | linha 4: a ultima declaracao */
+void f(void) { int a[1]; output(a); }
+int g(void) { return y; }
+int main;

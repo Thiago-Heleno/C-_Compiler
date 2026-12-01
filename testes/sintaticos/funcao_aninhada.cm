@@ -1,0 +1,4 @@
+/* linha 3: inesperado "(" */
+void main(void) {
+    void interna(void) {}
+}

@@ -13,8 +13,6 @@ Compilador em C99 para a linguagem do Apêndice A de Kenneth C. Louden. Para cad
 
 Para recompilar o relatório, execute `tectonic relatorio.tex` na pasta `entrega`.
 
-O PNG da capa foi convertido a partir do [arquivo oficial da Unifesp](https://dci.unifesp.br/images/institucional/logo_unifesp.svg).
-
 Para regenerar a figura, execute na raiz do repositório com o Graphviz no PATH:
 
 ```powershell
@@ -37,10 +35,12 @@ Na raiz do repositório, execute no PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
-win_bison -Wall -Werror -d -o build/bison.tab.c bison.y
+win_bison -d -o build/bison.tab.c bison.y
 win_flex -o build/lex.yy.c flex.l
-gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe
+gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe
 ```
+
+Esses comandos bastam para compilar. O `-std=c99` é necessário em GCCs antigos, como o 4.7, que não aceitam declarar variáveis dentro do `for` no modo padrão. Durante o desenvolvimento, você pode acrescentar flags de aviso para detectar erros cedo: `-Wall -Werror` no `win_bison` e `-Wall -Wextra` no `gcc`.
 
 Passe o caminho de um arquivo C− ao executável. O exemplo a seguir usa o mesmo conteúdo em `.cm` e `.txt`.
 
@@ -56,9 +56,9 @@ No Linux, com Flex, Bison e GCC:
 
 ```sh
 mkdir -p build
-bison -Wall -Werror -d -o build/bison.tab.c bison.y
+bison -d -o build/bison.tab.c bison.y
 flex -o build/lex.yy.c flex.l
-gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos
+gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos
 ./build/cmenos testes/validos/estrutura.cm
 ```
 
@@ -74,7 +74,7 @@ gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.
 
 ### Regras que aparecem nos testes
 
-- Os identificadores contêm somente letras e distinguem maiúsculas de minúsculas. Os comentários usam `/* ... */`. As constantes decimais precisam caber em um `int` do compilador.
+- Os identificadores contêm somente letras e distinguem maiúsculas de minúsculas. Os comentários usam `/* ... */`. As constantes decimais precisam caber em um `int` do compilador. Uma marca BOM UTF-8 no início do arquivo é ignorada.
 - As declarações precedem o uso. A própria função já está visível no seu corpo, o que permite recursão. Parâmetros e variáveis do bloco principal da função compartilham o escopo. Um bloco interno pode declarar outro símbolo com o mesmo nome.
 - A última declaração deve ser `void main(void)`. As funções predefinidas são `int input(void)` e `void output(int x)`. Na tabela, a linha 0 identifica essas duas declarações.
 - O compilador exige tamanho positivo para vetores declarados. Um parâmetro `int a[]` recebe por referência um identificador de vetor. O TAC interrompe a execução ao encontrar um índice negativo. O limite superior segue a convenção do livro e fica a cargo do programa C−.

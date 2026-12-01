@@ -1,0 +1,17 @@
+/* entrada: | saida: 6 7 5 -1 4 */
+int global;
+int trap[2];
+int call(int arg, int param) { return arg * param; }
+int ifz(int goto) { return goto + 1; }
+void endfunc(int local[]) { local[0] = 5; }
+void main(void) {
+    int func; int t; int L; int ifneg; int input;
+    global = 2;
+    func = call(global, 3);
+    t = ifz(func);
+    endfunc(trap);
+    L = trap[0];
+    ifneg = 0 - 1;
+    input = 4;
+    output(func); output(t); output(L); output(ifneg); output(input);
+}

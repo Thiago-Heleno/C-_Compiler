@@ -1,0 +1,8 @@
+/* linha 3: funcao usada como variavel | linha 6: funcao usada como variavel | linha 7: funcao usada como variavel */
+int f(void) {
+    return f;
+}
+void main(void) {
+    output(input);
+    input = 1;
+}

@@ -1,0 +1,10 @@
+/* entrada: | saida: 5 5 5 7 2 4 3 2 */
+void main(void) {
+    int x; int i; int a[2]; int v[3];
+    a[0] = a[1] = x = 5;
+    output(a[0]); output(a[1]); output(x);
+    v[i = 2] = 7;
+    output(v[2]); output(i);
+    while ((x = x - 1) > 2) output(x);
+    output(x);
+}

@@ -1,0 +1,4 @@
+/* linha 3: "\" */
+void main(void) {
+    output(1); \
+}

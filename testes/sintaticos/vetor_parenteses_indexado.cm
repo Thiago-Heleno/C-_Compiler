@@ -1,0 +1,2 @@
+/* linha 2: inesperado "[" */
+void main(void) { int a[2]; output((a)[0]); }

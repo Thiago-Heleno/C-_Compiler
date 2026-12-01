@@ -134,6 +134,9 @@ fun_declaracao :
             $$->filho[0] = $4.primeiro;
             $$->filho[1] = $6;
         }
+    /* Pula ate o ")" para analisar o corpo e evitar um erro falso no "}". */
+    | tipo_especificador T_ID T_LPAR error T_RPAR composto_decl
+        { free($2); $$ = NULL; }
     ;
 
 params :
@@ -156,19 +159,28 @@ param :
         }
     ;
 
+/* As listas nao tem regra vazia. Assim, o estado logo apos "{" ja aceita
+   "statement: error T_SEMI" e um erro no primeiro token do bloco e
+   recuperado dentro do proprio bloco. */
 composto_decl :
-      T_LBRACE local_declaracoes statement_lista T_RBRACE
+      T_LBRACE T_RBRACE
+        { $$ = novo_no(AST_BLOCO, @1.first_line, NULL, NULL, NULL); }
+    | T_LBRACE local_declaracoes T_RBRACE
+        { $$ = novo_no(AST_BLOCO, @1.first_line, $2.primeiro, NULL, NULL); }
+    | T_LBRACE statement_lista T_RBRACE
+        { $$ = novo_no(AST_BLOCO, @1.first_line, NULL, $2.primeiro, NULL); }
+    | T_LBRACE local_declaracoes statement_lista T_RBRACE
         { $$ = novo_no(AST_BLOCO, @1.first_line, $2.primeiro, $3.primeiro, NULL); }
     ;
 
 local_declaracoes :
       local_declaracoes var_declaracao { $$ = anexa_no($1, $2); }
-    | %empty { $$ = (ListaAST){0}; }
+    | var_declaracao { $$ = anexa_no((ListaAST){0}, $1); }
     ;
 
 statement_lista :
       statement_lista statement { $$ = anexa_no($1, $2); }
-    | %empty { $$ = (ListaAST){0}; }
+    | statement { $$ = anexa_no((ListaAST){0}, $1); }
     ;
 
 statement :

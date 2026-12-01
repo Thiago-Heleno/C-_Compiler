@@ -63,14 +63,18 @@ static inline const char *tipo_para_str(Tipo tipo)
     }
 }
 
+/* Funcoes da arvore sintatica abstrata (AST). Logica em ast.c. */
 NoAST *novo_no(TipoNoAST tipo, int linha, NoAST *a, NoAST *b, NoAST *c);
 NoAST *nova_declaracao(TipoNoAST classe, Tipo tipo, char *nome, int linha);
 void imprime_ast(const NoAST *no, int indentacao);
 void libera_ast(void);
 
+/* Analise semantica e tabela de simbolos. Logica em semantica.c. */
 int analisa_programa(NoAST *programa);
 void imprime_lista(void);
 void libera_lista(void);
+
+/* Geracao do codigo intermediario de tres enderecos (TAC). Logica em codigo.c. */
 void gera_codigo(const NoAST *programa);
 
 #endif

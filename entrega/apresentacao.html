@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compilador C− — Guia de Apresentação</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --ink:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --accent2:#a78bfa; --ok:#34d399;
+    --warn:#fbbf24; --err:#f87171; --line:#334155; --code:#0b1220;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);
+    color:var(--ink);line-height:1.6}
+  header{padding:48px 24px 40px;text-align:center;
+    background:radial-gradient(1200px 400px at 50% -50%, #1d3a5f 0%, transparent 70%);
+    border-bottom:1px solid var(--line)}
+  header h1{margin:0 0 8px;font-size:2.4rem;letter-spacing:-.5px}
+  header p{margin:4px 0;color:var(--muted);max-width:760px;margin-inline:auto}
+  .badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badge{background:var(--panel);border:1px solid var(--line);padding:6px 12px;
+    border-radius:999px;font-size:.82rem;color:var(--accent)}
+  main{max-width:960px;margin:0 auto;padding:32px 24px 80px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin:22px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  h2{margin:0 0 4px;font-size:1.5rem;display:flex;align-items:center;gap:10px}
+  h2 .n{font-size:.85rem;background:var(--accent);color:#06283d;border-radius:8px;
+    padding:2px 9px;font-weight:700}
+  h3{color:var(--accent2);margin:22px 0 8px;font-size:1.1rem}
+  .lead{color:var(--muted);margin-top:0}
+  code,kbd{font-family:"Consolas","Fira Code",monospace}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:16px;overflow:auto;font-size:.86rem}
+  pre code{color:#cbd5e1}
+  .inline{background:var(--code);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font-size:.85em;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+    vertical-align:top}
+  th{color:var(--accent);font-weight:600}
+  td code{color:var(--accent2)}
+  ul{padding-left:20px}
+  li{margin:6px 0}
+  .pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0}
+  .stage{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:14px;position:relative;min-width:140px}
+  .stage h4{margin:0 0 4px;font-size:.98rem;color:var(--accent)}
+  .stage small{color:var(--muted);font-size:.78rem}
+  .stage .file{display:inline-block;margin-top:8px;font-size:.72rem;
+    background:var(--code);padding:2px 7px;border-radius:5px;color:var(--ok)}
+  .arrow{align-self:center;color:var(--accent);font-size:1.4rem;padding:0 6px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .note{border-left:3px solid var(--accent);background:var(--panel2);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:.92rem}
+  .note.key{border-color:var(--warn)}
+  .note.key strong{color:var(--warn)}
+  .svgwrap{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:14px;text-align:center;overflow:auto}
+  .tag{color:var(--muted);font-size:.8rem}
+  .talk{counter-reset:q}
+  .talk li{margin:10px 0}
+  footer{text-align:center;color:var(--muted);padding:30px;font-size:.85rem;
+    border-top:1px solid var(--line)}
+  .k{color:var(--accent2)}
+  .t{color:var(--ok)}
+  .c{color:var(--muted);font-style:italic}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);
+    border-radius:6px;padding:1px 8px;font-size:.78rem;margin:2px}
+</style>
+</head>
+<body>
+<header>
+  <img src="imagens/unifesp.png" alt="Unifesp" style="height:64px;margin-bottom:16px">
+  <h1>Compilador C−</h1>
+  <p>Compilador em C99 para a linguagem do Apêndice A de Kenneth C. Louden.
+     Dado um fonte válido, imprime a <strong>tabela de símbolos</strong>, a
+     <strong>AST</strong> e o <strong>código de três endereços (TAC)</strong>.</p>
+  <div class="badges">
+    <span class="badge">Flex + Bison 3.6+</span>
+    <span class="badge">GCC / C99</span>
+    <span class="badge">4 fases</span>
+    <span class="badge">Recuperação de erros</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ VISÃO GERAL ============ -->
+<section>
+  <h2><span class="n">1</span> Visão geral do pipeline</h2>
+  <p class="lead">O compilador tem quatro fases encadeadas. Cada fonte passa por
+     elas em ordem e qualquer erro interrompe o processo com código de saída 1.</p>
+
+  <div class="pipeline">
+    <div class="stage">
+      <h4>1. Léxica</h4>
+      <small>texto → tokens</small>
+      <br><span class="file">flex.l</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <h4>2. Sintática</h4>
+      <small>tokens → AST</small>
+      <br><span class="file">bison.y</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <h4>3. Semântica</h4>
+      <small>valida tipos e escopos</small>
+      <br><span class="file">semantica.c</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage">
+      <h4>4. Geração</h4>
+      <small>AST → TAC</small>
+      <br><span class="file">codigo.c</span>
+    </div>
+  </div>
+
+  <h3>Papel de cada arquivo</h3>
+  <table>
+    <tr><th>Arquivo</th><th>Responsabilidade</th></tr>
+    <tr><td><code>flex.l</code></td><td>Reconhece os tokens, conta linhas e para no primeiro erro léxico.</td></tr>
+    <tr><td><code>bison.y</code></td><td>Reconhece a gramática, monta a AST e contém a <code>main()</code> que orquestra as fases. Usa o <code>;</code> para retomar após erro sintático.</td></tr>
+    <tr><td><code>utils.h</code></td><td>Define os tipos centrais (<code>NoAST</code>, <code>Simbolo</code>, <code>Tipo</code>) e os protótipos que ligam os <code>.c</code>.</td></tr>
+    <tr><td><code>ast.c</code></td><td>Cria, imprime e libera os nós da árvore.</td></tr>
+    <tr><td><code>semantica.c</code></td><td>Tabela de símbolos, resolução de nomes, checagem de tipos, chamadas e retornos.</td></tr>
+    <tr><td><code>codigo.c</code></td><td>Percorre a árvore já validada e emite o TAC.</td></tr>
+  </table>
+
+  <div class="note key">
+    <strong>Decisão-chave:</strong> os arquivos <code>.c</code> não se incluem entre si.
+    Eles compilam em objetos separados e o <em>linker</em> os junta; a ligação
+    acontece pelos protótipos em <code>utils.h</code>. É a prática idiomática de C.
+  </div>
+</section>
+
+<!-- ============ FASE LÉXICA ============ -->
+<section>
+  <h2><span class="n">2</span> Análise léxica — <code>flex.l</code></h2>
+  <p class="lead">Transforma o texto em uma sequência de tokens que o parser consome.</p>
+
+  <h3>Decisões importantes</h3>
+  <ul>
+    <li><strong>Comentários com estado exclusivo.</strong> <code>%x COMENTARIO</code> cria
+        um estado próprio para <code>/* ... */</code>; comentário não fechado no fim do
+        arquivo vira erro léxico apontando a linha de abertura.</li>
+    <li><strong>Identificadores só com letras.</strong> A regra é <code>[a-zA-Z]+</code>,
+        seguindo a gramática de Louden. Um token como <code>x_1</code> cai na regra
+        <code>[a-zA-Z0-9_]+</code> que gera erro — captura o caso para dar mensagem clara.</li>
+    <li><strong>Constantes verificadas contra <code>INT_MAX</code>.</strong> Usa
+        <code>strtol</code> + <code>errno</code>; número que estoura o <code>int</code> é erro léxico.</li>
+    <li><strong>Contagem de linha manual</strong> (<code>linha++</code> em cada <code>\n</code>),
+        propagada ao Bison por <code>YY_USER_ACTION</code> para localizar erros.</li>
+    <li><strong>Opções do topo:</strong>
+        <span class="pill">noyywrap</span><span class="pill">nounput</span>
+        <span class="pill">noinput</span><span class="pill">never-interactive</span>
+        — eliminam funções não usadas (evitam <em>warnings</em>) e dispensam <code>isatty()</code>,
+        o que torna o build portável no Windows.</li>
+  </ul>
+
+  <pre><code><span class="c">/* identificador: só letras, sensível a maiúsculas */</span>
+[a-zA-Z]+   { yylval.id = aloca(yyleng+1); strcpy(yylval.id, yytext); return T_ID; }
+
+<span class="c">/* número: rejeita se exceder INT_MAX */</span>
+[0-9]+      { ... if (errno==ERANGE || numero>INT_MAX) return falha_lexica(...); ... }</code></pre>
+</section>
+
+<!-- ============ FASE SINTÁTICA ============ -->
+<section>
+  <h2><span class="n">3</span> Análise sintática — <code>bison.y</code></h2>
+  <p class="lead">Reconhece a gramática do C− e constrói a AST por ações semânticas.</p>
+
+  <h3>Decisões importantes</h3>
+  <ul>
+    <li><strong>Precedência de operadores pela própria gramática.</strong> A hierarquia
+        <code>simples_expressao → soma_expressao → termo → fator</code> garante que
+        <code>*</code> e <code>/</code> liguem mais forte que <code>+</code> e <code>-</code>,
+        sem declarações <code>%left</code>.</li>
+    <li><strong>Problema do <em>dangling else</em> resolvido com precedência.</strong>
+        <code>%precedence T_LOWER_THAN_ELSE</code> &lt; <code>%precedence T_ELSE</code> faz o
+        <code>else</code> casar com o <code>if</code> mais próximo.</li>
+    <li><strong>Recuperação de erro com <code>error T_SEMI</code>.</strong> Ao errar, o parser
+        descarta tokens até o próximo <code>;</code> e continua, então um fonte pode reportar
+        vários erros sintáticos de uma vez.</li>
+    <li><strong>Mensagens de erro customizadas.</strong> <code>%define parse.error custom</code>
+        + <code>parse.lac full</code> produzem mensagens que listam os tokens esperados, com
+        nomes legíveis (ex.: “esperado <code>";"</code> ou <code>")"</code>”).</li>
+    <li><strong>AST montada em ações.</strong> Cada regra chama <code>novo_no</code> /
+        <code>nova_declaracao</code>; listas (declarações, parâmetros, comandos) são encadeadas
+        por <code>anexa_no</code> via o campo <code>proximo</code>.</li>
+  </ul>
+
+  <div class="note">
+    A <code>main()</code> vive aqui. Ela abre o arquivo, chama <code>yyparse()</code>, e só
+    se não houver erro léxico nem sintático segue para <code>analisa_programa()</code> e depois
+    imprime tabela, AST e TAC.
+  </div>
+</section>
+
+<!-- ============ A AST ============ -->
+<section>
+  <h2><span class="n">4</span> A AST — <code>utils.h</code> + <code>ast.c</code></h2>
+  <p class="lead">Árvore Sintática Abstrata: a estrutura central que liga todas as fases.
+     Guarda só o que importa ao significado (precedência, estrutura), descartando parênteses e <code>;</code>.</p>
+
+  <div class="grid2">
+    <div>
+      <h3>O nó <code>NoAST</code></h3>
+      <ul>
+        <li><code>filho[3]</code> — até três ramos (ex.: condição / então / senão de um <code>if</code>).</li>
+        <li><code>proximo</code> — encadeia irmãos (uma lista de comandos).</li>
+        <li><code>proximo_alocado</code> — lista de <em>todos</em> os nós criados, usada só para liberar memória.</li>
+        <li><code>simbolo</code> — preenchido na semântica, liga o uso à declaração.</li>
+      </ul>
+      <div class="note key">
+        <strong>Decisão de memória:</strong> todo nó entra em <code>proximo_alocado</code> ao
+        nascer. Assim <code>libera_ast()</code> libera até os nós que o parser descartou na
+        recuperação de erro — sem vazamentos.
+      </div>
+    </div>
+    <div class="svgwrap">
+      <div class="tag">AST de <code>1 + 2 * 3</code></div>
+      <svg width="240" height="210" viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .node{fill:#273449;stroke:#38bdf8;stroke-width:1.5}
+          .op{fill:#a78bfa;font:bold 15px monospace}
+          .num{fill:#34d399;font:bold 15px monospace}
+          .edge{stroke:#475569;stroke-width:2}
+        </style>
+        <line class="edge" x1="120" y1="30" x2="60"  y2="90"/>
+        <line class="edge" x1="120" y1="30" x2="180" y2="90"/>
+        <line class="edge" x1="180" y1="90" x2="140" y2="160"/>
+        <line class="edge" x1="180" y1="90" x2="220" y2="160"/>
+        <circle class="node" cx="120" cy="30"  r="18"/>
+        <text class="op"  x="115" y="36">+</text>
+        <circle class="node" cx="60"  cy="90"  r="18"/>
+        <text class="num" x="55"  y="96">1</text>
+        <circle class="node" cx="180" cy="90"  r="18"/>
+        <text class="op"  x="175" y="96">*</text>
+        <circle class="node" cx="140" cy="160" r="18"/>
+        <text class="num" x="135" y="166">2</text>
+        <circle class="node" cx="220" cy="160" r="18"/>
+        <text class="num" x="215" y="166">3</text>
+      </svg>
+      <div class="tag" style="margin-top:8px">O <code>*</code> fica abaixo do <code>+</code>:
+        a precedência já está codificada na forma.</div>
+    </div>
+  </div>
+
+  <h3>Figura da AST gerada pelo projeto</h3>
+  <p class="tag">Renderizada com Graphviz a partir de
+    <code>entrega/imagens/ast-estrutura.dot</code> (mesmo exemplo <code>estrutura.cm</code>).</p>
+  <div class="svgwrap">
+    <img src="imagens/ast-estrutura.png" alt="AST do exemplo estrutura.cm"
+         style="max-width:100%;height:auto;background:#fff;border-radius:8px;padding:8px">
+  </div>
+</section>
+
+<!-- ============ FASE SEMÂNTICA ============ -->
+<section>
+  <h2><span class="n">5</span> Análise semântica — <code>semantica.c</code></h2>
+  <p class="lead">Percorre a AST em ordem de declaração, monta a tabela de símbolos e
+     verifica tipos, chamadas e retornos.</p>
+
+  <h3>Regras de escopo (decisões)</h3>
+  <ul>
+    <li><strong>Declaração antes do uso</strong>, resolvida subindo a cadeia de escopos
+        (<code>busca_simbolo_visivel</code>).</li>
+    <li><strong>A função já é visível no próprio corpo</strong> — permite recursão. Ela é
+        inserida na tabela antes de analisar o bloco.</li>
+    <li><strong>Parâmetros e corpo da função compartilham o mesmo escopo.</strong> Blocos
+        internos abrem escopos novos e podem redeclarar um nome.</li>
+    <li><strong>Funções predefinidas na linha 0:</strong> <code>int input(void)</code> e
+        <code>void output(int x)</code> são inseridas como símbolos estáticos.</li>
+    <li><strong>A última declaração deve ser <code>void main(void)</code></strong>, checado ao fim.</li>
+  </ul>
+
+  <h3>Checagens de tipo e a análise de retorno conservadora</h3>
+  <ul>
+    <li>Operandos aritméticos e relacionais devem ser <code>int</code>; vetor sem índice só pode
+        aparecer como argumento de parâmetro-vetor.</li>
+    <li><strong>Divisão por zero</strong> e <strong>tamanho de vetor não-positivo</strong> são
+        detectados em tempo de compilação.</li>
+    <li><code>calcula_constante</code> dobra constantes <em>só para diagnóstico</em> — a AST e o
+        TAC mantêm a operação explícita.</li>
+    <li><strong>Retorno conservador:</strong> uma função <code>int</code> precisa retornar inteiro
+        em todo caminho que a análise julga capaz de chegar ao fim. Ela entende condições
+        constantes, ramos <code>if/else</code> e dois <code>if</code> consecutivos com condições
+        complementares (<code>==</code> / <code>!=</code> sobre a mesma variável e literal).</li>
+  </ul>
+
+  <div class="note">
+    Na tabela, o escopo de cada símbolo aparece como <code>global</code>,
+    <code>main()</code> (escopo da função) ou <code>.../bloco<i>N</i></code> (bloco interno).
+  </div>
+</section>
+
+<!-- ============ FASE DE GERAÇÃO ============ -->
+<section>
+  <h2><span class="n">6</span> Geração de código — <code>codigo.c</code></h2>
+  <p class="lead">Percorre a árvore já validada e emite código intermediário de três endereços.</p>
+
+  <h3>Decisões importantes</h3>
+  <ul>
+    <li><strong>Temporários e rótulos sequenciais</strong> (<code>t1, t2, …</code> e
+        <code>L1, L2, …</code>), gerados por contadores globais.</li>
+    <li><strong>Escopo no nome:</strong> <code>x@1</code> — o número identifica o escopo da
+        declaração, evitando ambiguidade entre variáveis de mesmo nome.</li>
+    <li><strong>Ordem de avaliação esquerda→direita</strong>; na atribuição a um vetor, o
+        <em>índice é calculado antes</em> do lado direito.</li>
+    <li><strong><code>input</code>/<code>output</code> têm emissão especial.</strong> Chamadas
+        comuns usam <code>arg</code> (valor) e <code>argref</code> (referência a vetor), e
+        <code>call f, n</code> consome os <code>n</code> últimos argumentos — preservando
+        chamadas aninhadas.</li>
+    <li><strong>Proteção de índice negativo:</strong> <code>ifneg … goto indice_negativo</code>,
+        com o rótulo <code>trap</code> emitido ao final só se algum vetor foi indexado.</li>
+    <li><code>if</code>/<code>while</code> viram <code>ifz … goto L</code> + <code>goto</code>;
+        <code>endfunc</code> marca a saída implícita de função <code>void</code>.</li>
+  </ul>
+</section>
+
+<!-- ============ EXEMPLO REAL ============ -->
+<section>
+  <h2><span class="n">7</span> Exemplo completo (saída real)</h2>
+  <p class="lead">Fonte <code>testes/validos/estrutura.cm</code>. Calcula <code>1 + 2 * 3 = 7</code>
+     e demonstra as três saídas numa só execução.</p>
+
+  <h3>Entrada</h3>
+  <pre><code><span class="c">/* entrada: | saida: 7 */</span>
+<span class="k">void</span> <span class="t">main</span>(<span class="k">void</span>) {
+    <span class="k">int</span> x;
+    x = 1 + 2 * 3;
+    <span class="t">output</span>(x);
+}</code></pre>
+
+  <div class="grid2">
+    <div>
+      <h3>Tabela de símbolos</h3>
+      <pre><code>Nome    Tipo   Categoria  Linha Escopo
+input   int    funcao     0     global
+output  void   funcao     0     global
+main    void   funcao     2     global
+x       int    var        3     main()</code></pre>
+
+      <h3>AST</h3>
+      <pre><code>programa
+  funcao void main
+    bloco
+      declaracao int x
+      =
+        x
+        +
+          1
+          *
+            2
+            3
+      chamada output
+        x</code></pre>
+    </div>
+    <div>
+      <h3>Código intermediário (TAC)</h3>
+      <pre><code>func main
+local x@1
+t1 = 1
+t2 = 2
+t3 = 3
+t4 = t2 * t3   <span class="c">; multiplicação primeiro</span>
+t5 = t1 + t4
+x@1 = t5
+t6 = x@1
+output t6
+endfunc</code></pre>
+      <div class="note key">
+        <strong>Ponto de ouro para a banca:</strong> no fonte a soma vem antes, mas no TAC a
+        <em>multiplicação é emitida primeiro</em>. Isso prova que a precedência está na AST, não
+        na ordem do texto.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ERROS ============ -->
+<section>
+  <h2><span class="n">8</span> Tratamento e recuperação de erros</h2>
+  <table>
+    <tr><th>Fase</th><th>Formato da mensagem</th><th>Comportamento</th></tr>
+    <tr><td>Léxico</td><td><code>ERRO LEXICO: "…" - LINHA: n</code></td><td>Para no primeiro erro.</td></tr>
+    <tr><td>Sintático</td><td><code>ERRO SINTATICO: token inesperado … esperado …</code></td><td>Recupera no <code>;</code> e segue, acumulando erros.</td></tr>
+    <tr><td>Semântico</td><td><code>ERRO SEMANTICO: categoria "…" - LINHA: n (motivo)</code></td><td>Acumula todos e falha ao final.</td></tr>
+  </table>
+  <p>Todo erro vai para a saída de erro (<code>stderr</code>) e encerra o programa com código 1.
+     Um fonte válido sai com código 0.</p>
+</section>
+
+<!-- ============ BUILD ============ -->
+<section>
+  <h2><span class="n">9</span> Como compilar e testar</h2>
+  <h3>Build (Windows, com <code>win_flex</code>/<code>win_bison</code>/<code>gcc</code> no PATH)</h3>
+  <pre><code>New-Item -ItemType Directory -Force build | Out-Null
+win_bison -d -o build/bison.tab.c bison.y
+win_flex  -o build/lex.yy.c flex.l
+gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe</code></pre>
+  <p class="tag">O <code>-std=c99</code> é necessário em GCCs antigos (declarar variável no <code>for</code>).
+     O <code>-I.</code> aponta o diretório do <code>utils.h</code>.</p>
+
+  <h3>Executar e rodar a suíte</h3>
+  <pre><code>.\build\cmenos.exe .\testes\validos\estrutura.cm
+python -B .\testes\executar.py</code></pre>
+  <p>A suíte tem quatro pastas: <code>validos</code>, <code>lexicos</code>, <code>sintaticos</code>
+     e <code>semanticos</code>. Os válidos declaram no comentário a entrada e a saída esperada;
+     o executor roda o TAC gerado e confere o resultado.</p>
+</section>
+
+<!-- ============ ROTEIRO ============ -->
+<section>
+  <h2><span class="n">10</span> Perguntas prováveis da banca</h2>
+  <ol class="talk">
+    <li><strong>O que é a AST e por que “abstrata”?</strong> Árvore que representa a estrutura
+        do programa guardando só o significado; descarta parênteses, <code>;</code> e palavras
+        puramente sintáticas.</li>
+    <li><strong>Onde está a precedência de operadores?</strong> Na hierarquia da gramática
+        (<code>soma_expressao → termo → fator</code>), visível na forma da AST e na ordem do TAC.</li>
+    <li><strong>Como resolveram o <em>dangling else</em>?</strong> Com duas precedências:
+        <code>T_LOWER_THAN_ELSE</code> abaixo de <code>T_ELSE</code>, casando o <code>else</code>
+        com o <code>if</code> mais próximo.</li>
+    <li><strong>Como o compilador recupera de erro sintático?</strong> Regra
+        <code>error T_SEMI</code>: descarta até o próximo <code>;</code> e continua, reportando
+        vários erros.</li>
+    <li><strong>O que significa <code>x@1</code> no TAC?</strong> O número é o escopo da
+        declaração de <code>x</code>, para distinguir variáveis homônimas.</li>
+    <li><strong>Por que a análise de retorno é “conservadora”?</strong> Ela só aprova quando tem
+        certeza de que todo caminho alcançável retorna; prefere acusar do que deixar passar.</li>
+    <li><strong>Como a memória da AST é liberada sem vazar?</strong> Todo nó é encadeado em
+        <code>proximo_alocado</code> ao nascer e <code>libera_ast()</code> varre essa lista,
+        inclusive os nós descartados na recuperação de erro.</li>
+  </ol>
+</section>
+
+</main>
+<footer>
+  Compilador C− · Gerado como guia de apresentação · baseado no código-fonte do projeto
+</footer>
+</body>
+</html>

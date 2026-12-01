@@ -1,0 +1,7 @@
+/* linha 6: "@" */
+void main(void) {
+    /*** comentario * com / barras
+       e ** asteriscos ***/
+    output(1);
+    @
+}
