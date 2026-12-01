@@ -34,6 +34,8 @@ static int falha_lexica(const char *lexema, int numero_linha)
 
     /* Consumir comentarios */
 
+"//"[^\n]* ;
+
 "/*" {
     inicio_comentario = linha;
     BEGIN(COMENTARIO);
@@ -83,7 +85,7 @@ static int falha_lexica(const char *lexema, int numero_linha)
 
     /* Identificadores e Numeros */
 
-[a-zA-Z]+ {
+[_a-zA-Z]+[_a-zA-Z0-9]* {
     yylval.id = aloca(yyleng + 1);
     strcpy(yylval.id, yytext);
     return T_ID;
@@ -100,7 +102,7 @@ static int falha_lexica(const char *lexema, int numero_linha)
 
     /* Bytes acima de 0x7F formam caracteres UTF-8, como "c" com cedilha.
        Entram no lexema para que a mensagem mostre a palavra inteira. */
-[a-zA-Z0-9_\x80-\xFF]+ {
+[_a-zA-Z0-9\x80-\xFF]+ {
     return falha_lexica(yytext, linha);
 }
 

@@ -298,9 +298,108 @@
   </div>
 </section>
 
+<!-- ============ TABELA DE SÍMBOLOS E STRUCTS ============ -->
+<section>
+  <h2><span class="n">6</span> Tabela de símbolos e estruturas de dados</h2>
+  <p class="lead">A memória do compilador sobre os <strong>nomes</strong> do programa.
+     Esta seção explica, mastigado, o que é a tabela de símbolos, para que serve, e
+     quais estruturas de dados sustentam o projeto.</p>
+
+  <h3>O que é a tabela de símbolos</h3>
+  <p>É a estrutura onde o compilador guarda tudo que sabe sobre cada <strong>identificador</strong>
+     declarado — variáveis, parâmetros e funções. Para cada nome, registra seus atributos:
+     tipo, categoria, escopo e onde foi declarado. É consultada o tempo todo na análise semântica.</p>
+
+  <h3>Para o que serve — as perguntas que ela responde</h3>
+  <ul>
+    <li><strong>Esse nome foi declarado?</strong> Ao usar uma variável, o compilador a procura
+        na tabela. Se não achar: <code>"nao declarado neste ponto"</code>
+        (<code>busca_simbolo_visivel</code>).</li>
+    <li><strong>Foi declarado duas vezes no mesmo escopo?</strong> Antes de inserir, checa
+        duplicata: <code>"declaracao duplicada no mesmo escopo"</code> (<code>insere_simbolo</code>).</li>
+    <li><strong>O tipo bate?</strong> Guarda o tipo de cada nome, então consegue barrar somar um
+        vetor, usar índice não-inteiro, etc.</li>
+    <li><strong>Estou usando do jeito certo?</strong> Sabe se o nome é variável, parâmetro ou
+        função — permite erros como <code>"funcao usada como variavel"</code> e conferir número e
+        tipo de argumentos numa chamada.</li>
+  </ul>
+
+  <div class="note key">
+    <strong>Decisão-chave — duas estruturas diferentes para nomes e escopos:</strong>
+    a <em>tabela de símbolos</em> é uma <strong>lista encadeada no heap</strong> que vive o
+    programa inteiro; o <em>escopo</em> é uma <strong>cadeia pai→filho na pilha</strong> que
+    existe só enquanto a análise está dentro daquele bloco. Não confundir as duas.
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3>Tabela de símbolos = lista encadeada</h3>
+      <p>Uma <strong>única lista plana</strong> guarda todos os símbolos (globais, parâmetros e
+         locais de todas as funções). O que separa um escopo do outro é o campo
+         <code>escopo</code> dentro de cada <code>Simbolo</code>, não listas diferentes.</p>
+      <pre><code><span class="c">// começa numa cabeça fixa</span>
+<span class="k">static</span> Simbolo cabeca;
+<span class="k">static</span> Simbolo *ultimo = &cabeca;
+
+<span class="c">// inserir = anexar no fim</span>
+ultimo->prox = novo;
+ultimo = novo;
+
+<span class="c">// buscar = percorrer do começo</span>
+<span class="k">for</span> (Simbolo *s = cabeca.prox; s; s = s->prox) ...</code></pre>
+    </div>
+    <div>
+      <h3>Escopo = cadeia na pilha</h3>
+      <p>Cada <code>Escopo</code> é uma variável <strong>local</strong>, criada ao entrar num
+         bloco. O campo <code>pai</code> aponta para o nível de fora. Nasce e morre sozinho com
+         a recursão — sem <code>insere</code> nem <code>free</code>.</p>
+      <pre><code><span class="c">// criado na pilha ao entrar no bloco</span>
+<span class="k">case</span> AST_BLOCO: {
+    Escopo bloco = {++numero_escopo,
+                    funcao->nome, escopo};
+    <span class="k">return</span> verifica_bloco(no, &bloco, funcao);
+}</code></pre>
+    </div>
+  </div>
+
+  <p>As duas trabalham juntas em <code>busca_simbolo_visivel</code>: a cadeia de escopos diz
+     <em>quais</em> escopos consultar e em que ordem (do interno ao global); para cada um, a lista
+     de símbolos é varrida atrás do nome. É isso que faz uma variável local esconder uma global
+     de mesmo nome — o escopo mais interno vence.</p>
+
+  <table>
+    <tr><th></th><th>Tabela de símbolos (<code>Simbolo</code>)</th><th>Cadeia de escopos (<code>Escopo</code>)</th></tr>
+    <tr><td>Estrutura</td><td>Lista encadeada no heap</td><td>Cadeia pai→filho na pilha</td></tr>
+    <tr><td>Tempo de vida</td><td>Programa inteiro (até <code>libera_lista</code>)</td><td>Só dentro daquele bloco</td></tr>
+    <tr><td>Para que serve</td><td>Guardar os identificadores</td><td>Dizer quais escopos estão visíveis agora</td></tr>
+  </table>
+
+  <h3>As 4 structs do projeto</h3>
+  <table>
+    <tr><th>Struct</th><th>Onde</th><th>Papel</th></tr>
+    <tr><td><code>NoAST</code></td><td><code>utils.h</code></td>
+        <td>Nó da AST. <code>filho[3]</code> (ramos), <code>proximo</code> (irmãos),
+            <code>proximo_alocado</code> (liberação), <code>simbolo</code> (liga uso à declaração).</td></tr>
+    <tr><td><code>ListaAST</code></td><td><code>utils.h</code></td>
+        <td>Struct anônima com <code>primeiro</code>/<code>ultimo</code>; junta nós numa sequência
+            durante o parsing.</td></tr>
+    <tr><td><code>Simbolo</code></td><td><code>utils.h</code></td>
+        <td>Entrada da tabela de símbolos. Os nós formam a lista encadeada via <code>prox</code>.</td></tr>
+    <tr><td><code>Escopo</code></td><td><code>semantica.c</code></td>
+        <td>Escopo léxico. <strong>Privada</strong> à semântica — fica no <code>.c</code>, não é
+            exposta no header.</td></tr>
+  </table>
+
+  <div class="note">
+    <code>NoAST</code>, <code>ListaAST</code> e <code>Simbolo</code> são públicas (ficam no
+    <code>utils.h</code>, usadas por vários arquivos). <code>Escopo</code> é privada: só a análise
+    semântica precisa dela.
+  </div>
+</section>
+
 <!-- ============ FASE DE GERAÇÃO ============ -->
 <section>
-  <h2><span class="n">6</span> Geração de código — <code>codigo.c</code></h2>
+  <h2><span class="n">7</span> Geração de código — <code>codigo.c</code></h2>
   <p class="lead">Percorre a árvore já validada e emite código intermediário de três endereços.</p>
 
   <h3>Decisões importantes</h3>
@@ -324,7 +423,7 @@
 
 <!-- ============ EXEMPLO REAL ============ -->
 <section>
-  <h2><span class="n">7</span> Exemplo completo (saída real)</h2>
+  <h2><span class="n">8</span> Exemplo completo (saída real)</h2>
   <p class="lead">Fonte <code>testes/validos/estrutura.cm</code>. Calcula <code>1 + 2 * 3 = 7</code>
      e demonstra as três saídas numa só execução.</p>
 
@@ -384,7 +483,7 @@ endfunc</code></pre>
 
 <!-- ============ ERROS ============ -->
 <section>
-  <h2><span class="n">8</span> Tratamento e recuperação de erros</h2>
+  <h2><span class="n">9</span> Tratamento e recuperação de erros</h2>
   <table>
     <tr><th>Fase</th><th>Formato da mensagem</th><th>Comportamento</th></tr>
     <tr><td>Léxico</td><td><code>ERRO LEXICO: "…" - LINHA: n</code></td><td>Para no primeiro erro.</td></tr>
@@ -397,7 +496,7 @@ endfunc</code></pre>
 
 <!-- ============ BUILD ============ -->
 <section>
-  <h2><span class="n">9</span> Como compilar e testar</h2>
+  <h2><span class="n">10</span> Como compilar e testar</h2>
   <h3>Build (Windows, com <code>win_flex</code>/<code>win_bison</code>/<code>gcc</code> no PATH)</h3>
   <pre><code>New-Item -ItemType Directory -Force build | Out-Null
 win_bison -d -o build/bison.tab.c bison.y
@@ -416,7 +515,7 @@ python -B .\testes\executar.py</code></pre>
 
 <!-- ============ ROTEIRO ============ -->
 <section>
-  <h2><span class="n">10</span> Perguntas prováveis da banca</h2>
+  <h2><span class="n">11</span> Perguntas prováveis da banca</h2>
   <ol class="talk">
     <li><strong>O que é a AST e por que “abstrata”?</strong> Árvore que representa a estrutura
         do programa guardando só o significado; descarta parênteses, <code>;</code> e palavras
@@ -436,6 +535,12 @@ python -B .\testes\executar.py</code></pre>
     <li><strong>Como a memória da AST é liberada sem vazar?</strong> Todo nó é encadeado em
         <code>proximo_alocado</code> ao nascer e <code>libera_ast()</code> varre essa lista,
         inclusive os nós descartados na recuperação de erro.</li>
+    <li><strong>Que estrutura de dados é a tabela de símbolos?</strong> Uma lista encadeada
+        plana no heap: todos os símbolos numa só lista, separados pelo campo <code>escopo</code>
+        de cada <code>Simbolo</code>.</li>
+    <li><strong>E o escopo, é a mesma lista?</strong> Não. O <code>Escopo</code> é uma cadeia
+        pai→filho que vive na pilha durante a análise; nasce ao entrar num bloco e some ao sair.
+        A cadeia diz <em>quais</em> escopos consultar, a lista guarda os nomes.</li>
   </ol>
 </section>
 
