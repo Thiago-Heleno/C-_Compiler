@@ -5,13 +5,18 @@
 Executar na raiz do repositório, no PowerShell:
 
 ```powershell
-.\compilar.ps1
+New-Item -ItemType Directory -Force build | Out-Null
+win_bison -Wall -Werror -d -o build/bison.tab.c bison.y
+win_flex -o build/lex.yy.c flex.l
+gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe
 .\build\cmenos.exe .\testes\validos\estrutura.cm
 ```
 
 Abrir `testes/validos/estrutura.cm` e apontar a declaração de `x`, a atribuição `x = 1 + 2 * 3;` e a chamada `output(x)`. Na tabela, localizar a linha e o escopo da declaração de `x`. Na AST, mostrar a multiplicação como filha da soma. No TAC, acompanhar `t4 = t2 * t3`, `t5 = t1 + t4` e o valor enviado a `output`.
 
 ## 2. Seguir a expressão pelo código-fonte
+
+Abrir a [figura da AST](imagens/ast-estrutura.pdf) e seguir o caminho da atribuição ao operador de multiplicação. Usar a indentação da saída textual para mostrar a mesma relação entre os nós.
 
 - Em `flex.l`, mostrar como o scanner reconhece um número e informa sua linha. Em `bison.y`, mostrar as regras `soma_expressao` e `termo` e a chamada a `novo_no_binario`.
 - Em `utils.h` e `ast.c`, mostrar os filhos de um nó da AST e como `imprime_ast` visita a árvore.

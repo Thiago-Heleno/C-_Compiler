@@ -8,23 +8,49 @@ Compilador em C99 para a linguagem do Apêndice A de Kenneth C. Louden. Para cad
 - [Relatório em PDF](entrega/relatorio.pdf) e [fonte LaTeX](entrega/relatorio.tex).
 - [Exemplo de compilação bem-sucedida](testes/validos/estrutura.cm) e [saída com tabela de símbolos, AST e TAC](entrega/saidas/estrutura.txt).
 - [Exemplo de recuperação sintática](testes/sintaticos/dois_erros.cm) e [roteiro de apresentação](entrega/roteiro_apresentacao.md).
-- [Script de compilação para Windows](compilar.ps1) e [suíte de testes](testes/executar.py).
+- [Figura da AST](entrega/imagens/ast-estrutura.pdf) e [fonte DOT](entrega/imagens/ast-estrutura.dot).
+- [Suíte de testes](testes/executar.py).
 
 Para recompilar o relatório, execute `tectonic relatorio.tex` na pasta `entrega`.
 
+O PNG da capa foi convertido a partir do [arquivo oficial da Unifesp](https://dci.unifesp.br/images/institucional/logo_unifesp.svg).
+
+Para regenerar a figura, execute na raiz do repositório com o Graphviz no PATH:
+
+```powershell
+dot -Tpdf entrega/imagens/ast-estrutura.dot -o entrega/imagens/ast-estrutura.pdf
+```
+
+Se o PowerShell ainda não localizar `dot`, substitua `dot` no comando por `& "C:\Program Files\Graphviz\bin\dot.exe"`, ajustando o caminho se necessário.
+
+## Requisitos
+
+- **Flex** e **Bison 3.6 ou superior** para gerar o scanner e o parser.
+- **GCC** com suporte a C99. No Windows, use o GCC do MinGW.
+- **Python 3.9 ou superior** é opcional e serve para executar a suíte de testes.
+
 ## Compilar e executar no Windows
 
-São necessários GCC (MinGW) e WinFlexBison com Bison 3.6 ou superior. O parser usa essa versão para obter os tokens esperados em cada erro de sintaxe. O script procura `win_bison` e `win_flex` no PATH ou na pasta `%LOCALAPPDATA%\Programs\WinFlexBison`. Para usar outra instalação, passe `-Ferramentas "C:\caminho\winflexbison"`. [Distribuição do WinFlexBison](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25)
+Coloque `win_flex`, `win_bison` e `gcc` no PATH. O WinFlexBison 2.5.25, por exemplo, inclui o Bison 3.8.2. [Distribuição do WinFlexBison](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25)
 
 Na raiz do repositório, execute no PowerShell:
 
 ```powershell
-.\compilar.ps1
-.\build\cmenos.exe .\testes\validos\estrutura.cm
-python -B .\testes\executar.py
+New-Item -ItemType Directory -Force build | Out-Null
+win_bison -Wall -Werror -d -o build/bison.tab.c bison.y
+win_flex -o build/lex.yy.c flex.l
+gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe
 ```
 
-O primeiro comando gera o executável em `build`. O segundo compila um programa que calcula `1 + 2 * 3`. Na AST, a multiplicação aparece como filha da soma. No TAC, a multiplicação é emitida primeiro. Sem argumento, o compilador procura `exemplo.txt` no diretório atual.
+Passe o caminho de um arquivo C− ao executável. O exemplo a seguir usa o mesmo conteúdo em `.cm` e `.txt`.
+
+```powershell
+.\build\cmenos.exe .\testes\validos\estrutura.cm
+Copy-Item .\testes\validos\estrutura.cm .\build\exemplo.txt
+.\build\cmenos.exe .\build\exemplo.txt
+```
+
+O programa calcula `1 + 2 * 3`. Na AST, a multiplicação aparece como filha da soma. No TAC, a multiplicação é emitida primeiro. Sem argumento, o compilador procura `exemplo.txt` no diretório atual.
 
 No Linux, com Flex, Bison e GCC:
 
@@ -34,7 +60,6 @@ bison -Wall -Werror -d -o build/bison.tab.c bison.y
 flex -o build/lex.yy.c flex.l
 gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos
 ./build/cmenos testes/validos/estrutura.cm
-python3 -B testes/executar.py
 ```
 
 ## Como o fonte vira código intermediário
@@ -63,6 +88,14 @@ Em `x@2`, o número identifica o escopo da declaração de `x`. Cada chamada tem
 `arg` empilha o valor de um argumento e `argref` empilha a referência a um vetor. `call f, n` consome os últimos `n` argumentos na ordem em que foram empilhados. Isso preserva argumentos de uma chamada externa durante chamadas aninhadas. `return` encerra a chamada e `endfunc` também permite a saída implícita de uma função `void`.
 
 ## Testes
+
+Execute a suíte a partir da raiz do repositório:
+
+```powershell
+python -B .\testes\executar.py
+```
+
+No Linux, use `python3 -B testes/executar.py`.
 
 A suíte requer Python 3.9 ou superior e usa apenas a biblioteca padrão. Em `testes/validos`, o primeiro comentário informa os valores de entrada e a saída ou interrupção esperada. O executor em `testes/tac.py` roda o TAC gerado para conferir esses resultados. O arquivo `estrutura.esperado` também confere a tabela, a forma da AST e cada instrução do TAC de um exemplo pequeno.
 

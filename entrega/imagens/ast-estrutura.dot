@@ -1,0 +1,33 @@
+// AST impressa para testes/validos/estrutura.cm.
+digraph AST {
+    graph [ordering=out, nodesep=0.23, ranksep=0.33, pad=0.12];
+    node [shape=box, style="rounded", fontname="Arial", fontsize=13, margin="0.12,0.08"];
+    edge [arrowsize=0.65];
+
+    n1 [label="programa"];
+    n2 [label="funcao void main"];
+    n3 [label="bloco"];
+    n4 [label="declaracao int x"];
+    n5 [label="="];
+    n6 [label="x"];
+    n7 [label="+", penwidth=1.6];
+    n8 [label="1"];
+    n9 [label="*", penwidth=1.6];
+    n10 [label="2"];
+    n11 [label="3"];
+    n12 [label="chamada output"];
+    n13 [label="x"];
+
+    n1 -> n2;
+    n2 -> n3;
+    n3 -> n4;
+    n3 -> n5;
+    n5 -> n6;
+    n5 -> n7;
+    n7 -> n8;
+    n7 -> n9;
+    n9 -> n10;
+    n9 -> n11;
+    n3 -> n12;
+    n12 -> n13;
+}
