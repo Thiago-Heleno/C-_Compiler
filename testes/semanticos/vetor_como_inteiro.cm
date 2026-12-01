@@ -1,0 +1,2 @@
+/* linha 2: tipo de argumento */
+void main(void) { int a[2]; output(a); }

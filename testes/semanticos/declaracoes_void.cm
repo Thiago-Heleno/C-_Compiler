@@ -1,0 +1,4 @@
+/* linha 2: nao pode ser void | linha 3: nao pode ser void | linha 4: nao pode ser void */
+void x;
+void f(void a[]) {}
+void main(void) { void v[3]; }

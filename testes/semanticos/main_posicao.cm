@@ -1,0 +1,3 @@
+/* linha 3: a ultima declaracao */
+void main(void) {}
+int depois;

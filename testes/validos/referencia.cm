@@ -1,0 +1,15 @@
+/* entrada: | saida: 12 4 */
+void muda(int a[], int b[], int n) {
+    a[0] = n;
+    b[0] = b[0] + 8;
+    n = 0;
+}
+void repassa(int a[], int n) { muda(a, a, n); }
+void main(void) {
+    int v[1];
+    int n;
+    n = 4;
+    repassa(v, n);
+    output(v[0]);
+    output(n);
+}

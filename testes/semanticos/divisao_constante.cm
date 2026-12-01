@@ -1,0 +1,2 @@
+/* linha 2: divisao por zero */
+void main(void) { output(7 / (2 * 3 - 6)); }

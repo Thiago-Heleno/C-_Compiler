@@ -1,0 +1,11 @@
+/* entrada: | saida: 7 3 */
+int sete(void) {
+    while (2 > 1) return 7;
+}
+int tres(void) {
+    if (2 - 2) ; else return 3;
+}
+void main(void) {
+    output(sete());
+    output(tres());
+}

@@ -1,0 +1,4 @@
+/* linha 2: terminar sem retornar | linha 3: deve retornar um inteiro | linha 4: nao pode retornar expressao */
+int falta(int x) { if (x) return 1; }
+int vazio(void) { return; }
+void main(void) { return output(0); }

@@ -1,0 +1,2 @@
+/* linha 2: "1else" */
+void main(void) { if (1else) ; }

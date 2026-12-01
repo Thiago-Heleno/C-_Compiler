@@ -1,0 +1,3 @@
+/* linha 2: declaracao duplicada */
+int input;
+void main(void) {}

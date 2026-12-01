@@ -1,0 +1,5 @@
+/* entrada: 0 | trap: indice_negativo */
+void main(void) {
+    int a[2];
+    a[input() - 1] = 3;
+}

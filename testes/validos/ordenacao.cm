@@ -1,0 +1,35 @@
+/* entrada: 4 1 4 2 0 | saida: 0 1 2 4 4 */
+int dados[5];
+
+void ordena(int v[], int n) {
+    int i;
+    int j;
+    int t;
+    i = 0;
+    while (i < n) {
+        j = i + 1;
+        while (j < n) {
+            if (v[j] < v[i]) {
+                t = v[j];
+                v[j] = v[i];
+                v[i] = t;
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+}
+void main(void) {
+    int i;
+    i = 0;
+    while (i < 5) {
+        dados[i] = input();
+        i = i + 1;
+    }
+    ordena(dados, 5);
+    i = 0;
+    while (i < 5) {
+        output(dados[i]);
+        i = i + 1;
+    }
+}

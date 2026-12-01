@@ -1,1 +1,75 @@
-# C-_Compiler
+
+# Compilador C−
+
+Compilador em C99 para a linguagem do Apêndice A de Kenneth C. Louden. Para cada fonte válida, o programa imprime a tabela de símbolos, a árvore sintática abstrata (AST) e o código intermediário de três endereços (TAC), nessa ordem. Um erro de compilação vai para a saída de erro com a linha do fonte e encerra o programa com código 1.
+
+## Materiais de entrega
+
+- [Relatório em PDF](entrega/relatorio.pdf) e [fonte LaTeX](entrega/relatorio.tex).
+- [Exemplo de compilação bem-sucedida](testes/validos/estrutura.cm) e [saída com tabela de símbolos, AST e TAC](entrega/saidas/estrutura.txt).
+- [Exemplo de recuperação sintática](testes/sintaticos/dois_erros.cm) e [roteiro de apresentação](entrega/roteiro_apresentacao.md).
+- [Script de compilação para Windows](compilar.ps1) e [suíte de testes](testes/executar.py).
+
+Para recompilar o relatório, execute `tectonic relatorio.tex` na pasta `entrega`.
+
+## Compilar e executar no Windows
+
+São necessários GCC (MinGW) e WinFlexBison com Bison 3.6 ou superior. O parser usa essa versão para obter os tokens esperados em cada erro de sintaxe. O script procura `win_bison` e `win_flex` no PATH ou na pasta `%LOCALAPPDATA%\Programs\WinFlexBison`. Para usar outra instalação, passe `-Ferramentas "C:\caminho\winflexbison"`. [Distribuição do WinFlexBison](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25)
+
+Na raiz do repositório, execute no PowerShell:
+
+```powershell
+.\compilar.ps1
+.\build\cmenos.exe .\testes\validos\estrutura.cm
+python -B .\testes\executar.py
+```
+
+O primeiro comando gera o executável em `build`. O segundo compila um programa que calcula `1 + 2 * 3`. Na AST, a multiplicação aparece como filha da soma. No TAC, a multiplicação é emitida primeiro. Sem argumento, o compilador procura `exemplo.txt` no diretório atual.
+
+No Linux, com Flex, Bison e GCC:
+
+```sh
+mkdir -p build
+bison -Wall -Werror -d -o build/bison.tab.c bison.y
+flex -o build/lex.yy.c flex.l
+gcc -std=c99 -Wall -Wextra -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos
+./build/cmenos testes/validos/estrutura.cm
+python3 -B testes/executar.py
+```
+
+## Como o fonte vira código intermediário
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `flex.l` | Reconhece os tokens, conta linhas e interrompe a leitura no primeiro erro léxico. |
+| `bison.y` | Reconhece a gramática, monta a AST e inicia as demais fases. Usa o ponto e vírgula para retomar a análise após um erro sintático. |
+| `utils.h` e `ast.c` | Definem os nós e listas da árvore, sua impressão e a liberação da memória. |
+| `semantica.c` | Percorre a AST em ordem de declaração. Registra os símbolos na lista encadeada, resolve cada uso até a declaração visível e verifica tipos, chamadas e retornos. |
+| `codigo.c` | Percorre a árvore validada e emite temporários, acessos a vetores, chamadas, retornos e desvios. |
+
+### Regras que aparecem nos testes
+
+- Os identificadores contêm somente letras e distinguem maiúsculas de minúsculas. Os comentários usam `/* ... */`. As constantes decimais precisam caber em um `int` do compilador.
+- As declarações precedem o uso. A própria função já está visível no seu corpo, o que permite recursão. Parâmetros e variáveis do bloco principal da função compartilham o escopo. Um bloco interno pode declarar outro símbolo com o mesmo nome.
+- A última declaração deve ser `void main(void)`. As funções predefinidas são `int input(void)` e `void output(int x)`. Na tabela, a linha 0 identifica essas duas declarações.
+- O compilador exige tamanho positivo para vetores declarados. Um parâmetro `int a[]` recebe por referência um identificador de vetor. O TAC interrompe a execução ao encontrar um índice negativo. O limite superior segue a convenção do livro e fica a cargo do programa C−.
+- A análise de retorno é conservadora. Uma função `int` deve devolver um inteiro em cada caminho que a análise considera capaz de chegar ao fim. Ela reconhece condições constantes, ramos `if/else` e comparações complementares com `==` e `!=` em dois `if` consecutivos sem `else` que testam a mesma variável inteira contra o mesmo literal.
+- As operações permanecem explícitas no TAC, inclusive quando os dois operandos são literais. O compilador reconhece divisores constantes iguais a zero durante a análise semântica.
+
+### Como ler o TAC
+
+Em `x@2`, o número identifica o escopo da declaração de `x`. Cada chamada tem seus próprios parâmetros, variáveis locais e temporários. Os operandos e argumentos são avaliados da esquerda para a direita. Na atribuição a um elemento de vetor, o índice é calculado antes do lado direito.
+
+`arg` empilha o valor de um argumento e `argref` empilha a referência a um vetor. `call f, n` consome os últimos `n` argumentos na ordem em que foram empilhados. Isso preserva argumentos de uma chamada externa durante chamadas aninhadas. `return` encerra a chamada e `endfunc` também permite a saída implícita de uma função `void`.
+
+## Testes
+
+A suíte requer Python 3.9 ou superior e usa apenas a biblioteca padrão. Em `testes/validos`, o primeiro comentário informa os valores de entrada e a saída ou interrupção esperada. O executor em `testes/tac.py` roda o TAC gerado para conferir esses resultados. O arquivo `estrutura.esperado` também confere a tabela, a forma da AST e cada instrução do TAC de um exemplo pequeno.
+
+Os arquivos de `testes/lexicos`, `testes/sintaticos` e `testes/semanticos` indicam no primeiro comentário a linha e o trecho de mensagem esperados. A suíte verifica o código de saída e cada diagnóstico. Para ver a mensagem de um caso isolado:
+
+```powershell
+.\build\cmenos.exe .\testes\sintaticos\dois_erros.cm
+```
+
+O escopo do projeto e as saídas exigidas estão no [enunciado da disciplina](Trabalho_Final_Compiladores.pdf). A gramática, os escopos e as regras da linguagem são descritos nas seções A.1 e A.2 do [livro de Louden](https://www.cs.sjsu.edu/faculty/louden/cmptext/contents.htm).
