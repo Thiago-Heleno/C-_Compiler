@@ -5,21 +5,27 @@ Compilador em C99 para a linguagem do Apêndice A de Kenneth C. Louden. Para cad
 
 ## Materiais de entrega
 
-- [Relatório em PDF](entrega/relatorio.pdf) e [fonte LaTeX](entrega/relatorio.tex).
-- [Exemplo de compilação bem-sucedida](testes/validos/estrutura.cm) e [saída com tabela de símbolos, AST e TAC](entrega/saidas/estrutura.txt).
-- [Exemplo de recuperação sintática](testes/sintaticos/dois_erros.cm) e [roteiro de apresentação](entrega/roteiro_apresentacao.md).
-- [Figura da AST](entrega/imagens/ast-estrutura.pdf) e [fonte DOT](entrega/imagens/ast-estrutura.dot).
+- [Relatório em PDF](Relatório/relatorio.pdf) e [fonte LaTeX](Relatório/relatorio.tex).
+- [Exemplo de compilação bem-sucedida](testes/validos/estrutura.cm) e [saída com tabela de símbolos, AST e TAC](saidas/estrutura.txt).
+- [Exemplo com passagem de parâmetros](testes/validos/referencia.cm) e [saída com tabela de símbolos, AST e TAC](saidas/referencia.txt).
+- [Makefile](makefile/Makefile) para gerar e compilar o scanner e o parser junto com os demais fontes.
+- [Exemplo de recuperação sintática](testes/sintaticos/dois_erros.cm).
 - [Suíte de testes](testes/executar.py).
 
-Para recompilar o relatório, execute `tectonic relatorio.tex` na pasta `entrega`.
+## Recompilar o relatório
 
-Para regenerar a figura, execute na raiz do repositório com o Graphviz no PATH:
+Extraia o pacote completo. O LaTeX usa as imagens em `Relatório/imagens/` e lê os trechos de código e a saída de exemplo das pastas `compilador/`, `testes/` e `saidas/`. Com o Tectonic no `PATH`, execute a partir da pasta principal do projeto.
 
 ```powershell
-dot -Tpdf entrega/imagens/ast-estrutura.dot -o entrega/imagens/ast-estrutura.pdf
+Set-Location .\Relatório
+tectonic relatorio.tex
 ```
 
-Se o PowerShell ainda não localizar `dot`, substitua `dot` no comando por `& "C:\Program Files\Graphviz\bin\dot.exe"`, ajustando o caminho se necessário.
+O diagrama pode ser editado em [ast-estrutura.dot](Relatório/imagens/ast-estrutura.dot). Para gerar novamente o PDF da figura após editar o DOT, use o Graphviz na pasta `Relatório/`.
+
+```powershell
+dot -Tpdf .\imagens\ast-estrutura.dot -o .\imagens\ast-estrutura.pdf
+```
 
 ## Requisitos
 
@@ -29,15 +35,49 @@ Se o PowerShell ainda não localizar `dot`, substitua `dot` no comando por `& "C
 
 ## Compilar e executar no Windows
 
-Coloque `win_flex`, `win_bison` e `gcc` no PATH. O WinFlexBison 2.5.25, por exemplo, inclui o Bison 3.8.2. [Distribuição do WinFlexBison](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25)
+Com o MinGW instalado, confirme que `mingw32-make` e `gcc` estão no `PATH` do PowerShell.
 
-Na raiz do repositório, execute no PowerShell:
+```powershell
+Get-Command mingw32-make, gcc
+```
+
+### Preparar Flex e Bison
+
+Se `win_bison --version` e `win_flex --version` funcionarem, siga para a compilação. Caso contrário, este bloco baixa e extrai o WinFlexBison 2.5.25, com Bison 3.8.2 e Flex 2.6.4. [Distribuição oficial](https://github.com/lexxmark/winflexbison/releases/tag/v2.5.25)
+
+```powershell
+$zip = Join-Path $env:TEMP 'win_flex_bison-2.5.25.zip'
+$ferramentas = Join-Path $env:LOCALAPPDATA 'WinFlexBison\2.5.25'
+$url = 'https://github.com/lexxmark/winflexbison/releases/download/v2.5.25/win_flex_bison-2.5.25.zip'
+
+Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
+Expand-Archive -LiteralPath $zip -DestinationPath $ferramentas -Force
+$env:Path = "$ferramentas;$env:Path"
+
+win_bison --version
+win_flex --version
+```
+
+O `PATH` acima vale para o terminal atual. Se abrir outro terminal, repita a definição de `$ferramentas` e a linha que atualiza `$env:Path`.
+
+### Compilar da pasta principal
+
+No mesmo terminal, entre na pasta `Compilador-C-Menos`, que contém o `README.md` e as pastas `makefile/` e `compilador/`. A partir dali, compile e execute um exemplo de aula.
+
+```powershell
+mingw32-make -f makefile/Makefile
+.\build\cmenos.exe .\testesaula\tac1.c
+```
+
+Se `mingw32-make` falhar ao iniciar `win_bison`, verifique o `PATH` no terminal em que está compilando. Se aparecer `makefile/Makefile: No such file or directory`, confira a pasta atual com `Get-Location`.
+
+Para executar as etapas de compilação manualmente, use os mesmos comandos do Makefile.
 
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
-win_bison -d -o build/bison.tab.c bison.y
-win_flex -o build/lex.yy.c flex.l
-gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos.exe
+win_bison -d -o build/bison.tab.c compilador/bison.y
+win_flex -o build/lex.yy.c compilador/flex.l
+gcc -std=c99 -Icompilador build/bison.tab.c build/lex.yy.c compilador/ast.c compilador/semantica.c compilador/codigo.c -o build/cmenos.exe
 ```
 
 Esses comandos bastam para compilar. O `-std=c99` é necessário em GCCs antigos, como o 4.7, que não aceitam declarar variáveis dentro do `for` no modo padrão. Durante o desenvolvimento, você pode acrescentar flags de aviso para detectar erros cedo: `-Wall -Werror` no `win_bison` e `-Wall -Wextra` no `gcc`.
@@ -52,13 +92,13 @@ Copy-Item .\testes\validos\estrutura.cm .\build\exemplo.txt
 
 O programa calcula `1 + 2 * 3`. Na AST, a multiplicação aparece como filha da soma. No TAC, a multiplicação é emitida primeiro. Sem argumento, o compilador procura `exemplo.txt` no diretório atual.
 
-No Linux, com Flex, Bison e GCC:
+No Linux, com GNU Make, Flex, Bison e GCC, use `make -f makefile/Makefile` na raiz do projeto. Para compilar manualmente, execute estes comandos.
 
 ```sh
 mkdir -p build
-bison -d -o build/bison.tab.c bison.y
-flex -o build/lex.yy.c flex.l
-gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o build/cmenos
+bison -d -o build/bison.tab.c compilador/bison.y
+flex -o build/lex.yy.c compilador/flex.l
+gcc -std=c99 -Icompilador build/bison.tab.c build/lex.yy.c compilador/ast.c compilador/semantica.c compilador/codigo.c -o build/cmenos
 ./build/cmenos testes/validos/estrutura.cm
 ```
 
@@ -105,4 +145,4 @@ Os arquivos de `testes/lexicos`, `testes/sintaticos` e `testes/semanticos` indic
 .\build\cmenos.exe .\testes\sintaticos\dois_erros.cm
 ```
 
-O escopo do projeto e as saídas exigidas estão no [enunciado da disciplina](Trabalho_Final_Compiladores.pdf). A gramática, os escopos e as regras da linguagem são descritos nas seções A.1 e A.2 do [livro de Louden](https://www.cs.sjsu.edu/faculty/louden/cmptext/contents.htm).
+A gramática, os escopos e as regras da linguagem são descritos nas seções A.1 e A.2 do [livro de Louden](https://www.cs.sjsu.edu/faculty/louden/cmptext/contents.htm).

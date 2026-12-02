@@ -186,7 +186,7 @@ de \path{utils.h}. No Windows, a compilação resulta em
 \path{build/cmenos.exe}. Os comandos estão no README e podem ser
 executados na raiz do repositório.
 
-\trecho{bison.y}{344}{364}{Ponto de entrada e sequência das etapas}
+\trecho{compilador/bison.y}{344}{364}{Ponto de entrada e sequência das etapas}
 
 A função \codigo{main} recebe o caminho do programa-fonte. Quando o
 usuário passa um argumento, o código abre esse caminho diretamente,
@@ -207,7 +207,7 @@ mesmo texto completo. Um identificador maior, como \codigo{inteiro} ou
 \codigo{while1}, corresponde a mais caracteres e segue a regra de
 identificadores.
 
-\trecho{flex.l}{86}{107}{Regras de identificadores e números}
+\trecho{compilador/flex.l}{86}{107}{Regras de identificadores e números}
 
 O Apêndice A de \citet{louden} define um identificador como uma sequência
 de letras. O scanner amplia essa regra: um identificador começa com uma
@@ -238,7 +238,7 @@ Antes de reconhecer o primeiro token, \codigo{pula\_bom} consome a marca
 BOM UTF-8, se ela estiver no início do arquivo. Isso permite compilar
 fontes salvos com essa marca por editores de texto.
 
-\trecho{flex.l}{35}{58}{Regras usadas para consumir comentários}
+\trecho{compilador/flex.l}{35}{58}{Regras usadas para consumir comentários}
 
 O scanner aceita dois tipos de comentário. O comentário de bloco
 \codigo{/* ... */} vem do Apêndice A. O comentário de linha, iniciado
@@ -264,7 +264,7 @@ da linguagem. O símbolo inicial \codigo{programa} transforma a lista de
 declarações em uma raiz \codigo{AST\_PROGRAMA}. Cada redução pode executar
 uma ação em C para criar um nó ou devolver uma lista já construída.
 
-\trecho{bison.y}{37}{57}{Tipos dos valores e declaração dos tokens}
+\trecho{compilador/bison.y}{37}{57}{Tipos dos valores e declaração dos tokens}
 
 As declarações \codigo{\%token} seguem a forma do exemplo da disciplina,
 com um token por linha. \codigo{<id>} e \codigo{<ival>} indicam os campos
@@ -274,7 +274,7 @@ pelo próprio token. Os textos legíveis dos diagnósticos são definidos
 em \codigo{nome\_token}. Por exemplo, essa função apresenta
 \codigo{T\_INT} como \codigo{numero} na lista de tokens esperados.
 
-\trecho{bison.y}{217}{220}{Produção de uma atribuição}
+\trecho{compilador/bison.y}{217}{220}{Produção de uma atribuição}
 
 Na produção \codigo{var T\_ASSIGN expressao}, \codigo{\$1} é o valor
 produzido por \codigo{var} e \codigo{\$3} é o nó da expressão à direita.
@@ -282,7 +282,7 @@ produzido por \codigo{var} e \codigo{\$3} é o nó da expressão à direita.
 A ação atribui a \codigo{\$\$} o resultado da produção, um nó com o
 destino como primeiro filho e a expressão como segundo filho.
 
-\trecho{bison.y}{249}{266}{Precedência e associatividade das expressões aritméticas}
+\trecho{compilador/bison.y}{249}{266}{Precedência e associatividade das expressões aritméticas}
 
 A multiplicação pertence a \codigo{termo}, que entra como operando de
 \codigo{soma\_expressao}. Em \codigo{1 + 2 * 3}, o termo \codigo{2 * 3}
@@ -291,7 +291,7 @@ recursão à esquerda nas duas produções mantém a associação à esquerda
 entre operadores da mesma precedência. A produção de \codigo{fator}
 permite alterar o agrupamento com parênteses.
 
-\trecho{bison.y}{186}{205}{Recuperação de sintaxe e associação do \texttt{else}}
+\trecho{compilador/bison.y}{186}{205}{Recuperação de sintaxe e associação do \texttt{else}}
 
 Na produção de seleção, \codigo{\%prec T\_LOWER\_THAN\_ELSE} dá à regra
 sem \codigo{else} uma precedência menor que a do token \codigo{T\_ELSE}.
@@ -309,7 +309,7 @@ análise semântica e na emissão do TAC. O nó de um operador guarda seus
 operandos como filhos. Um nó de \codigo{if} pode guardar três filhos,
 correspondentes à condição, ao ramo verdadeiro e ao ramo falso.
 
-\trecho{utils.h}{17}{36}{Representação dos nós e das listas da AST}
+\trecho{compilador/utils.h}{17}{36}{Representação dos nós e das listas da AST}
 
 O vetor \codigo{filho} guarda os componentes de um nó. O campo
 \codigo{proximo} liga elementos de uma lista, como declarações,
@@ -319,7 +319,7 @@ comando. \codigo{ListaAST} guarda o primeiro e o último elemento para
 que \codigo{anexa\_no} acrescente novos nós em ordem sem percorrer
 a lista inteira.
 
-\trecho{ast.c}{7}{18}{Criação e registro de um nó}
+\trecho{compilador/ast.c}{7}{18}{Criação e registro de um nó}
 
 \codigo{novo\_no} registra cada alocação em uma lista auxiliar pelo campo
 \codigo{proximo\_alocado}. Isso permite que \codigo{libera\_ast} libere
@@ -355,7 +355,7 @@ símbolo. O tipo e a linha podem ser lidos da própria declaração. O
 primeiro símbolo da lista é acessado por \codigo{cabeca.prox}, e
 \codigo{ultimo} aponta para a cauda.
 
-\trecho{semantica.c}{40}{54}{Inserção no fim da lista encadeada de símbolos}
+\trecho{compilador/semantica.c}{40}{54}{Inserção no fim da lista encadeada de símbolos}
 
 O enunciado permite uma lista encadeada para a tabela de símbolos
 \citep{contreras}. A estrutura escolhida é suficiente para os exemplos
@@ -365,7 +365,7 @@ acrescentam o símbolo em tempo constante. A verificação de duplicidade,
 por sua vez, percorre a lista e tem custo linear. A mesma busca linear
 é reutilizada na resolução de nomes.
 
-\trecho{semantica.c}{56}{67}{Busca de um nome do escopo atual para o global}
+\trecho{compilador/semantica.c}{56}{67}{Busca de um nome do escopo atual para o global}
 
 \codigo{busca\_simbolo\_visivel} começa no escopo corrente, procura pelo
 nome e pelo identificador de escopo e sobe pelo ponteiro \codigo{pai}.
@@ -383,7 +383,7 @@ Uma função fica disponível antes da análise do seu corpo, o que permite
 recursão. Os parâmetros são declarados no mesmo escopo das variáveis do
 bloco externo da função. Os blocos internos recebem escopos próprios.
 
-\trecho{semantica.c}{269}{276}{Registro das funções predefinidas}
+\trecho{compilador/semantica.c}{269}{276}{Registro das funções predefinidas}
 
 A análise registra \codigo{int input(void)} e \codigo{void output(int x)}
 no escopo global. Ambas aparecem na tabela na linha 0. A última
@@ -397,7 +397,7 @@ Uma declaração de vetor exige tamanho positivo, portanto
 \codigo{int v[0];} é rejeitada. No exemplo, \codigo{output(x)} tem um
 argumento inteiro, correspondente ao único parâmetro de \codigo{output}.
 
-\trecho{semantica.c}{155}{171}{Verificação de operandos e atribuições}
+\trecho{compilador/semantica.c}{155}{171}{Verificação de operandos e atribuições}
 
 \Needspace{8\baselineskip}
 \codigo{verifica\_expressao} retorna o tipo de cada subexpressão.
@@ -432,7 +432,7 @@ esse valor. Uma chamada \codigo{void}, como \codigo{output(x)}, emite a
 instrução sem um temporário de resultado. A função \codigo{gera\_comando}
 emite instruções para blocos, desvios, laços e retornos.
 
-\trecho{codigo.c}{73}{89}{Emissão de atribuições e operadores}
+\trecho{compilador/codigo.c}{73}{89}{Emissão de atribuições e operadores}
 
 Para um operador, a função visita primeiro o filho esquerdo, depois o
 direito e então escreve a operação em um temporário novo. Para a
@@ -456,7 +456,7 @@ O TAC carrega esse valor em \codigo{t6} e emite \codigo{output t6}.
 As duas operações aparecem no código intermediário, conforme o
 requisito de geração sem otimizações.
 
-\trecho{codigo.c}{129}{138}{Rótulos e desvios na emissão de um \texttt{while}}
+\trecho{compilador/codigo.c}{129}{138}{Rótulos e desvios na emissão de um \texttt{while}}
 
 O rótulo de início precede a condição para que ela seja reavaliada
 a cada volta. A instrução \codigo{ifz} desvia ao rótulo final quando
@@ -659,6 +659,6 @@ A listagem reproduz a tabela de símbolos, a árvore e o código de três
 endereços emitidos pelo compilador para o exemplo do relatório.
 
 \lstinputlisting[basicstyle=\ttfamily\footnotesize\linespread{1}\selectfont,
-  firstline=2,xleftmargin=0pt]{saidas/estrutura.txt}
-\noindent{\small Fonte: saída registrada em \path{entrega/saidas/estrutura.txt}.}
+  firstline=2,xleftmargin=0pt]{../saidas/estrutura.txt}
+\noindent{\small Fonte: saída registrada em \path{saidas/estrutura.txt}.}
 \end{document}
