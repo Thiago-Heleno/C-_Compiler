@@ -1,0 +1,108 @@
+
+---- TABELA DE SIMBOLOS ----
+Nome                 Tipo       Categoria    Linha  Escopo
+input                int        funcao       0      global
+output               void       funcao       0      global
+muda                 void       funcao       2      global
+a                    int[]      parametro    2      muda()
+b                    int[]      parametro    2      muda()
+n                    int        parametro    2      muda()
+repassa              void       funcao       7      global
+a                    int[]      parametro    7      repassa()
+n                    int        parametro    7      repassa()
+main                 void       funcao       8      global
+v                    int[]      var          9      main()
+n                    int        var          10     main()
+
+---- AST ----
+programa
+  funcao void muda
+    parametro int a[]
+    parametro int b[]
+    parametro int n
+    bloco
+      =
+        indice a
+          0
+        n
+      =
+        indice b
+          0
+        +
+          indice b
+            0
+          8
+      =
+        n
+        0
+  funcao void repassa
+    parametro int a[]
+    parametro int n
+    bloco
+      chamada muda
+        a
+        a
+        n
+  funcao void main
+    bloco
+      declaracao int v[1]
+      declaracao int n
+      =
+        n
+        4
+      chamada repassa
+        v
+        n
+      chamada output
+        indice v
+          0
+      chamada output
+        n
+
+---- CODIGO INTERMEDIARIO ----
+func muda
+paramref a@1
+paramref b@1
+param n@1
+t1 = 0
+ifneg t1 goto indice_negativo
+t2 = n@1
+a@1[t1] = t2
+t3 = 0
+ifneg t3 goto indice_negativo
+t4 = 0
+ifneg t4 goto indice_negativo
+t5 = b@1[t4]
+t6 = 8
+t7 = t5 + t6
+b@1[t3] = t7
+t8 = 0
+n@1 = t8
+endfunc
+func repassa
+paramref a@2
+param n@2
+argref a@2
+argref a@2
+t9 = n@2
+arg t9
+call muda, 3
+endfunc
+func main
+local v@3[1]
+local n@3
+t10 = 4
+n@3 = t10
+argref v@3
+t11 = n@3
+arg t11
+call repassa, 2
+t12 = 0
+ifneg t12 goto indice_negativo
+t13 = v@3[t12]
+output t13
+t14 = n@3
+output t14
+endfunc
+indice_negativo:
+trap indice_negativo
