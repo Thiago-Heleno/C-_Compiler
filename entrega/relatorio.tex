@@ -132,8 +132,9 @@ léxica e Bison para a análise sintática. O parser monta uma árvore sintátic
 abstrata, que é percorrida para resolver nomes, verificar tipos e gerar
 código intermediário de três endereços. A tabela de símbolos usa uma lista
 encadeada, com identificação do escopo de cada declaração. O relatório
-acompanha um programa de exemplo desde os tokens até a saída intermediária
-e apresenta sua árvore em um diagrama produzido pelo Graphviz. A suíte
+acompanha um programa de exemplo desde os tokens até a saída intermediária,
+apresenta sua árvore em um diagrama produzido pelo Graphviz e usa um
+segundo exemplo para explicar a passagem de parâmetros. A suíte
 de 174 casos, executada no Windows, passou e verificou programas válidos e
 diagnósticos léxicos, sintáticos e semânticos. A comparação com a versão
 anterior do compilador mostrou que só mudaram os 5 casos ligados às
@@ -152,7 +153,8 @@ abstrata. tabela de símbolos. código intermediário.
 \section{INTRODUÇÃO}
 \label{sec:introducao}
 
-O projeto implementa a linguagem \cmenos{} descrita por \citet[Apêndice A]{louden}.
+O projeto implementa o núcleo da linguagem \cmenos{} descrita por
+\citet[Apêndice A]{louden}.
 Ela inclui funções com tipos \codigo{int} e \codigo{void}, vetores inteiros,
 atribuições, expressões, desvios, laços e retornos. O enunciado pede que
 um programa válido produza a tabela de símbolos, a árvore sintática
@@ -160,13 +162,15 @@ abstrata (AST) e o código intermediário de três endereços (TAC),
 sem otimizações \citep{contreras}. O TAC é a última saída do compilador.
 O scanner amplia o léxico do livro em dois pontos: aceita identificadores
 com dígitos e sublinhados e aceita comentários de linha iniciados por
-\codigo{//}. A gramática e as regras semânticas seguem o Apêndice A.
+\codigo{//}. A análise semântica aplica verificações próprias de
+tamanho de vetores, divisores constantes e fluxo de retorno.
 
 Neste relatório, o exemplo \path{testes/validos/estrutura.cm} liga as etapas.
 A instrução \codigo{x = 1 + 2 * 3;} permite acompanhar a precedência da
 multiplicação, a resolução do nome \codigo{x} e a ordem das instruções
 emitidas. O mesmo programa chama \codigo{output(x)} para que a suíte possa
-conferir o valor calculado.
+conferir o valor calculado. O programa \path{testes/validos/referencia.cm}
+mostra como inteiros e vetores são passados a funções.
 
 \clearpage
 \section{DESENVOLVIMENTO}
@@ -217,7 +221,8 @@ O retorno de \codigo{yylex} indica a categoria do token. Quando o parser
 precisa do conteúdo, o scanner o coloca em \codigo{yylval}. A regra de
 identificadores copia o lexema de \codigo{yytext} para \codigo{yylval.id}.
 A regra de números usa \codigo{strtol} e só grava \codigo{yylval.ival}
-depois de validar o intervalo. A última regra do trecho captura sequências
+depois de validar o intervalo. Um literal decimal acima de
+\codigo{INT\_MAX} é um erro léxico. A última regra do trecho captura sequências
 inválidas, como um número seguido de letras (\codigo{2abc}) ou uma palavra
 com caracteres acentuados (\codigo{ação}). Como o Flex escolhe a
 correspondência mais longa, \codigo{2abc} cai nessa regra em vez de ser
@@ -229,6 +234,9 @@ Na linha 4 de \path{estrutura.cm}, o scanner reconhece nesta ordem
 
 Para cada token, \codigo{YY\_USER\_ACTION} preenche \codigo{yylloc} com
 a linha corrente, que o parser pode recuperar ao construir um nó.
+Antes de reconhecer o primeiro token, \codigo{pula\_bom} consome a marca
+BOM UTF-8, se ela estiver no início do arquivo. Isso permite compilar
+fontes salvos com essa marca por editores de texto.
 
 \trecho{flex.l}{35}{58}{Regras usadas para consumir comentários}
 
@@ -383,24 +391,32 @@ declaração do programa precisa ser \codigo{void main(void)}.
 \codigo{verifica\_chamada} resolve o nome, verifica que o símbolo é
 uma função e percorre em paralelo a lista de argumentos e a de
 parâmetros. A quantidade e o tipo precisam coincidir. Um parâmetro
-\codigo{int a[]} exige um identificador de vetor sem índice. No exemplo,
-\codigo{output(x)} tem um argumento inteiro, correspondente ao único
-parâmetro de \codigo{output}.
+\codigo{int a[]} exige o identificador do vetor sozinho, como em
+\codigo{f(a)}. A forma \codigo{f((a))} é rejeitada para esse parâmetro.
+Uma declaração de vetor exige tamanho positivo, portanto
+\codigo{int v[0];} é rejeitada. No exemplo, \codigo{output(x)} tem um
+argumento inteiro, correspondente ao único parâmetro de \codigo{output}.
 
 \trecho{semantica.c}{155}{171}{Verificação de operandos e atribuições}
 
+\Needspace{8\baselineskip}
 \codigo{verifica\_expressao} retorna o tipo de cada subexpressão.
 Para a atribuição e os operadores, ela exige dois operandos inteiros e
 propaga erros anteriores para evitar diagnósticos repetidos. A avaliação
 de expressões constantes permite detectar divisores iguais a zero nessa
-etapa. No programa principal do relatório, os operandos de
+etapa. A verificação também percorre ramos inalcançáveis. Por exemplo,
+o compilador rejeita \codigo{if (0) output(1 / 0);} pelo divisor nulo.
+No programa principal do relatório, os operandos de
 \codigo{+} e \codigo{*} são inteiros e \codigo{x} também é inteiro,
 logo a atribuição passa na análise.
 
 A análise também verifica os tipos dos índices, das condições e
 dos retornos. Para funções \codigo{int}, \codigo{verifica\_bloco}
-considera se ainda há algum caminho até o fim. Reconhece condições
-constantes, ramos \codigo{if/else} e o caso de dois \codigo{if}
+considera se ainda há algum caminho até o fim. Um \codigo{while}
+com condição constante diferente de zero, como \codigo{while (1)},
+pode retornar de dentro do corpo ou continuar em execução. O fluxo
+desse laço nunca alcança o comando seguinte. A análise também considera
+condições constantes de \codigo{if}, ramos \codigo{if/else} e dois \codigo{if}
 consecutivos que testam a mesma variável com \codigo{==} e \codigo{!=}
 contra o mesmo literal. A análise ainda pode rejeitar uma função
 que sempre retorna quando isso depende de outras combinações, como
@@ -410,10 +426,11 @@ que sempre retorna quando isso depende de outras combinações, como
 \label{sec:tac}
 
 \codigo{gera\_codigo} percorre a AST validada e emite as declarações
-globais e as funções. \codigo{gera\_expressao} devolve o número do
-temporário que contém o valor de cada expressão, e
-\codigo{gera\_comando} emite instruções para blocos, desvios,
-laços e retornos.
+globais e as funções. Quando uma expressão produz um inteiro,
+\codigo{gera\_expressao} devolve o número do temporário que contém
+esse valor. Uma chamada \codigo{void}, como \codigo{output(x)}, emite a
+instrução sem um temporário de resultado. A função \codigo{gera\_comando}
+emite instruções para blocos, desvios, laços e retornos.
 
 \trecho{codigo.c}{73}{89}{Emissão de atribuições e operadores}
 
@@ -423,6 +440,13 @@ atribuição, ela calcula primeiro o índice do destino, quando existe,
 e avalia a expressão à direita antes de escrever o valor. O índice já
 calculado permanece associado ao destino mesmo quando a avaliação
 da expressão altera uma variável usada no índice.
+
+\Needspace{5\baselineskip}
+A atribuição também produz o valor que acabou de gravar. Ao emitir
+\codigo{a[0] = a[1] = x = 5;}, o gerador reutiliza o temporário que contém
+\codigo{5} nas três gravações. Em \codigo{while ((x = x - 1) > 2)}, o
+valor recém-gravado em \codigo{x} é usado na comparação. Os dois casos
+são verificados em \path{testes/validos/atribuicoes_expressao.cm}.
 
 No exemplo, \codigo{t1}, \codigo{t2} e \codigo{t3} recebem os literais
 \codigo{1}, \codigo{2} e \codigo{3}. A multiplicação vira
@@ -437,10 +461,38 @@ requisito de geração sem otimizações.
 O rótulo de início precede a condição para que ela seja reavaliada
 a cada volta. A instrução \codigo{ifz} desvia ao rótulo final quando
 o resultado é zero. Do contrário, a execução passa pelo corpo e
-volta ao início. O gerador usa \codigo{arg} para valores,
-\codigo{argref} para referências de vetor e \codigo{call} para
-chamadas. Para acessos a vetores, o TAC inclui um desvio quando
-o índice calculado é negativo.
+volta ao início. Antes de ler ou gravar um elemento de vetor, o
+gerador emite \codigo{ifneg} para testar o índice calculado. Se o índice
+for negativo, o desvio leva a \codigo{trap indice\_negativo}, que
+interrompe a execução. Essa interrupção é verificada em
+\path{testes/validos/indice_negativo.cm}.
+
+\subsection{Exemplo de passagem de parâmetros}
+
+Para chamadas de funções, o gerador usa \codigo{arg} para passar
+inteiros por valor, \codigo{argref} para passar vetores por referência e
+\codigo{call} para fazer a chamada. Na função chamada, \codigo{param}
+recebe um valor inteiro e \codigo{paramref} recebe uma referência ao
+vetor original.
+
+O gerador avalia os argumentos da esquerda para a direita. Em
+\codigo{par(i, i = 1)}, que aparece em
+\path{testes/validos/ordem_avaliacao.cm}, o primeiro argumento captura o
+valor de \codigo{i} antes da atribuição feita pelo segundo. Quando uma
+chamada aparece dentro de outra, o executor do TAC retira apenas os
+argumentos da chamada interna. Os argumentos já preparados para a
+chamada externa são preservados.
+
+\trecho{testes/validos/referencia.cm}{2}{15}{Vetores por referência e inteiros por valor}
+
+Nesse exemplo, \codigo{main} passa o vetor \codigo{v} e o inteiro
+\codigo{n}, de valor \codigo{4}, para \codigo{repassa}. A função
+\codigo{repassa} encaminha o mesmo vetor aos dois parâmetros vetoriais
+de \codigo{muda}. Assim, \codigo{a[0] = n;} grava \codigo{4} em
+\codigo{v[0]} e a soma de \codigo{8} por meio de \codigo{b[0]}
+atualiza o mesmo elemento para \codigo{12}. Já \codigo{n = 0;}
+só altera a cópia local de \codigo{muda}. Ao final, a suíte verifica
+que \codigo{main} imprime \codigo{12} e \codigo{4}, nessa ordem.
 
 \subsection{Exemplos, diagnósticos e testes}
 
@@ -551,7 +603,9 @@ O compilador produz a tabela de símbolos, a AST e o código intermediário
 exigidos no projeto. No exemplo acompanhado, o parser representa a
 precedência na estrutura da árvore, a análise semântica liga os usos de
 \codigo{x} à sua declaração e o gerador emite a multiplicação antes da
-soma. Os 174 casos da suíte passaram, e a comparação com a versão
+soma. O exemplo de passagem de parâmetros mostra que as alterações
+no vetor chegam ao chamador, enquanto o inteiro é recebido como uma
+cópia. Os 174 casos da suíte passaram, e a comparação com a versão
 anterior mostrou que a ampliação do scanner só alterou os casos que
 usam as novas regras de identificadores e comentários.
 
