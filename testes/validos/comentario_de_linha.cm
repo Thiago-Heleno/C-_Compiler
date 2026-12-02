@@ -1,0 +1,6 @@
+/* entrada: | saida: 6 */
+void main(void) { // comentario de linha com /* e */ e ; dentro
+    int x; // a linha continua valida ate aqui
+    x = 6; //
+    output(x); //output(0);
+}// comentario na ultima linha, sem quebra no fim

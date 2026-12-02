@@ -74,7 +74,7 @@ gcc -std=c99 -I. build/bison.tab.c build/lex.yy.c ast.c semantica.c codigo.c -o 
 
 ### Regras que aparecem nos testes
 
-- Os identificadores contêm somente letras e distinguem maiúsculas de minúsculas. Os comentários usam `/* ... */`. As constantes decimais precisam caber em um `int` do compilador. Uma marca BOM UTF-8 no início do arquivo é ignorada.
+- Um identificador começa com uma letra ou `_` e continua com letras, dígitos ou `_`, como `valor2` e `meu_valor`. Maiúsculas e minúsculas são distintas, então `Int` é um identificador. Os comentários usam `/* ... */`, que não se aninham, ou `//` até o fim da linha. Essas duas regras ampliam o léxico do Apêndice A. Como `//` tem prioridade, `a//*x*/b` é lido como `a` seguido de um comentário de linha. As constantes decimais precisam caber em um `int` do compilador. Uma marca BOM UTF-8 no início do arquivo é ignorada.
 - As declarações precedem o uso. A própria função já está visível no seu corpo, o que permite recursão. Parâmetros e variáveis do bloco principal da função compartilham o escopo. Um bloco interno pode declarar outro símbolo com o mesmo nome.
 - A última declaração deve ser `void main(void)`. As funções predefinidas são `int input(void)` e `void output(int x)`. Na tabela, a linha 0 identifica essas duas declarações.
 - O compilador exige tamanho positivo para vetores declarados. Um parâmetro `int a[]` recebe por referência um identificador de vetor. O TAC interrompe a execução ao encontrar um índice negativo. O limite superior segue a convenção do livro e fica a cargo do programa C−.

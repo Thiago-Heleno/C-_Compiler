@@ -134,10 +134,10 @@ código intermediário de três endereços. A tabela de símbolos usa uma lista
 encadeada, com identificação do escopo de cada declaração. O relatório
 acompanha um programa de exemplo desde os tokens até a saída intermediária
 e apresenta sua árvore em um diagrama produzido pelo Graphviz. A suíte
-de 53 casos passou no Windows e no Linux e verificou programas válidos e
+de 174 casos, executada no Windows, passou e verificou programas válidos e
 diagnósticos léxicos, sintáticos e semânticos. A comparação com a versão
-anterior confirmou as mesmas saídas e os mesmos códigos de retorno nos
-53 casos.
+anterior do compilador mostrou que só mudaram os 5 casos ligados às
+novas regras de identificadores e comentários.
 
 \medskip
 \noindent\textbf{Palavras-chave:} compiladores. análise sintática. árvore sintática
@@ -158,6 +158,9 @@ atribuições, expressões, desvios, laços e retornos. O enunciado pede que
 um programa válido produza a tabela de símbolos, a árvore sintática
 abstrata (AST) e o código intermediário de três endereços (TAC),
 sem otimizações \citep{contreras}. O TAC é a última saída do compilador.
+O scanner amplia o léxico do livro em dois pontos: aceita identificadores
+com dígitos e sublinhados e aceita comentários de linha iniciados por
+\codigo{//}. A gramática e as regras semânticas seguem o Apêndice A.
 
 Neste relatório, o exemplo \path{testes/validos/estrutura.cm} liga as etapas.
 A instrução \codigo{x = 1 + 2 * 3;} permite acompanhar a precedência da
@@ -179,7 +182,7 @@ de \path{utils.h}. No Windows, a compilação resulta em
 \path{build/cmenos.exe}. Os comandos estão no README e podem ser
 executados na raiz do repositório.
 
-\trecho{bison.y}{332}{352}{Ponto de entrada e sequência das etapas}
+\trecho{bison.y}{344}{364}{Ponto de entrada e sequência das etapas}
 
 A função \codigo{main} recebe o caminho do programa-fonte. Quando o
 usuário passa um argumento, o código abre esse caminho diretamente,
@@ -196,17 +199,29 @@ O scanner de \path{flex.l} transforma caracteres em tokens para
 \codigo{yyparse}. Por exemplo, as regras de \codigo{int} e \codigo{void}
 retornam os tokens das palavras reservadas. Como essas regras aparecem
 antes da regra de identificadores, elas vencem quando correspondem ao
-mesmo texto completo. Um identificador maior, como \codigo{inteiro},
-corresponde a mais caracteres e segue a regra de identificadores.
+mesmo texto completo. Um identificador maior, como \codigo{inteiro} ou
+\codigo{while1}, corresponde a mais caracteres e segue a regra de
+identificadores.
 
-\trecho{flex.l}{76}{93}{Regras de identificadores e números}
+\trecho{flex.l}{86}{107}{Regras de identificadores e números}
+
+O Apêndice A de \citet{louden} define um identificador como uma sequência
+de letras. O scanner amplia essa regra: um identificador começa com uma
+letra ou um sublinhado e pode continuar com letras, dígitos ou
+sublinhados. Assim, \codigo{valor2}, \codigo{meu\_valor} e
+\codigo{\_aux} são identificadores válidos. As letras maiúsculas e
+minúsculas continuam distintas, de modo que \codigo{Int} é um
+identificador e não a palavra reservada \codigo{int}.
 
 O retorno de \codigo{yylex} indica a categoria do token. Quando o parser
 precisa do conteúdo, o scanner o coloca em \codigo{yylval}. A regra de
 identificadores copia o lexema de \codigo{yytext} para \codigo{yylval.id}.
 A regra de números usa \codigo{strtol} e só grava \codigo{yylval.ival}
 depois de validar o intervalo. A última regra do trecho captura sequências
-inválidas como \codigo{valor2} e \codigo{meu\_valor}.
+inválidas, como um número seguido de letras (\codigo{2abc}) ou uma palavra
+com caracteres acentuados (\codigo{ação}). Como o Flex escolhe a
+correspondência mais longa, \codigo{2abc} cai nessa regra em vez de ser
+separado em um número e um identificador.
 
 Na linha 4 de \path{estrutura.cm}, o scanner reconhece nesta ordem
 \codigo{T\_ID(x)}, \codigo{T\_ASSIGN}, \codigo{T\_INT(1)}, \codigo{T\_MAIS},
@@ -215,7 +230,17 @@ Na linha 4 de \path{estrutura.cm}, o scanner reconhece nesta ordem
 Para cada token, \codigo{YY\_USER\_ACTION} preenche \codigo{yylloc} com
 a linha corrente, que o parser pode recuperar ao construir um nó.
 
-\trecho{flex.l}{27}{46}{Estado usado para consumir comentários}
+\trecho{flex.l}{35}{58}{Regras usadas para consumir comentários}
+
+O scanner aceita dois tipos de comentário. O comentário de bloco
+\codigo{/* ... */} vem do Apêndice A. O comentário de linha, iniciado
+por \codigo{//}, é uma extensão do projeto: a regra da linha 37 consome
+tudo até a quebra de linha, sem incluí-la, para que a contagem de linhas
+continue correta. Como a regra de \codigo{//} aparece antes da regra de
+\codigo{/*} e o Flex prefere a correspondência mais longa, uma sequência
+como \codigo{a//*x*/b} passa a ser lida como \codigo{a} seguido de um
+comentário de linha, e não como \codigo{a / b}. Os comentários de bloco
+não se aninham: o primeiro \codigo{*/} encerra o comentário.
 
 Ao encontrar \codigo{/*}, o scanner guarda a linha de abertura e entra
 no estado \codigo{COMENTARIO}. Nesse estado, ele consome o conteúdo,
@@ -241,7 +266,7 @@ pelo próprio token. Os textos legíveis dos diagnósticos são definidos
 em \codigo{nome\_token}. Por exemplo, essa função apresenta
 \codigo{T\_INT} como \codigo{numero} na lista de tokens esperados.
 
-\trecho{bison.y}{205}{208}{Produção de uma atribuição}
+\trecho{bison.y}{217}{220}{Produção de uma atribuição}
 
 Na produção \codigo{var T\_ASSIGN expressao}, \codigo{\$1} é o valor
 produzido por \codigo{var} e \codigo{\$3} é o nó da expressão à direita.
@@ -249,7 +274,7 @@ produzido por \codigo{var} e \codigo{\$3} é o nó da expressão à direita.
 A ação atribui a \codigo{\$\$} o resultado da produção, um nó com o
 destino como primeiro filho e a expressão como segundo filho.
 
-\trecho{bison.y}{237}{247}{Precedência e associatividade das expressões aritméticas}
+\trecho{bison.y}{249}{266}{Precedência e associatividade das expressões aritméticas}
 
 A multiplicação pertence a \codigo{termo}, que entra como operando de
 \codigo{soma\_expressao}. Em \codigo{1 + 2 * 3}, o termo \codigo{2 * 3}
@@ -258,7 +283,7 @@ recursão à esquerda nas duas produções mantém a associação à esquerda
 entre operadores da mesma precedência. A produção de \codigo{fator}
 permite alterar o agrupamento com parênteses.
 
-\trecho{bison.y}{174}{193}{Recuperação de sintaxe e associação do \texttt{else}}
+\trecho{bison.y}{186}{205}{Recuperação de sintaxe e associação do \texttt{else}}
 
 Na produção de seleção, \codigo{\%prec T\_LOWER\_THAN\_ELSE} dá à regra
 sem \codigo{else} uma precedência menor que a do token \codigo{T\_ELSE}.
@@ -427,12 +452,12 @@ o índice calculado é negativo.
     \toprule
     Caso & Quantidade \\
     \midrule
-    Válido & 14 \\
-    Erro léxico & 6 \\
-    Erro sintático & 8 \\
-    Erro semântico & 25 \\
+    Válido & 49 \\
+    Erro léxico & 22 \\
+    Erro sintático & 48 \\
+    Erro semântico & 55 \\
     \midrule
-    Total & 53 \\
+    Total & 174 \\
     \bottomrule
   \end{tabular}
   \par\smallskip
@@ -479,10 +504,45 @@ saídas em \codigo{saida}. Para saltos, altera o contador de instruções
 efeito dos desvios e das chamadas, além do conteúdo impresso pelo
 compilador.
 
-Após a revisão, os \textbf{53 testes passaram no Windows e no Linux}.
-No Windows, a comparação caso a caso com a versão anterior conferiu os códigos de saída,
-\textit{stdout} e \textit{stderr}. A mesma fonte executada com as
-extensões \codigo{.cm} e \codigo{.txt} produziu saídas idênticas.
+Os testes foram executados no Windows. Na versão final, os
+\textbf{174 testes passaram}, com GCC 4.7.2 e Bison 3.8.2. A compilação com \codigo{-Wall -Wextra} no
+GCC e \codigo{-Wall -Werror} no Bison terminou sem avisos. Para conferir
+o efeito das novas regras do scanner, os 174 casos também foram
+executados com o compilador da versão anterior, e os códigos de saída,
+\textit{stdout} e \textit{stderr} foram comparados byte a byte. Só
+mudaram os 5 casos que exercitam as regras novas, listados na
+Tabela~\ref{tab:diferencas}.
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Casos cujo resultado mudou com as novas regras do scanner}
+  \label{tab:diferencas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Caso & Versão anterior & Versão atual \\
+    \midrule
+    \path{validos/underscore.cm} & rejeitado & compila \\
+    \path{validos/identificador_digito.cm} & rejeitado & compila \\
+    \path{validos/comentario_de_linha.cm} & rejeitado & compila \\
+    \path{validos/comentarios_traicoeiros.cm} & rejeitado & compila \\
+    \path{sintaticos/digito_apos_palavra_chave.cm} & erro léxico em \codigo{int8} & erro sintático em \codigo{x} \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  Fonte: execução da suíte com as duas versões do compilador.
+\end{minipage}\par\smallskip
+
+\noindent A mesma fonte executada com as extensões \codigo{.cm} e \codigo{.txt}
+produziu saídas idênticas.
+
+Os 18 programas de teste fornecidos em aula, na pasta
+\path{testesaula}, também foram compilados. Os 7 programas válidos
+produziram a tabela de símbolos, a AST e o TAC, com a precedência, os
+escopos e os desvios esperados. Os 11 inválidos foram rejeitados na
+fase e na linha do erro. Em \path{lex1.c}, o erro é sintático, e não
+léxico, porque \cmenos{} não permite inicializar uma variável na
+declaração.
 
 \clearpage
 \section{CONCLUSÃO}
@@ -491,19 +551,32 @@ O compilador produz a tabela de símbolos, a AST e o código intermediário
 exigidos no projeto. No exemplo acompanhado, o parser representa a
 precedência na estrutura da árvore, a análise semântica liga os usos de
 \codigo{x} à sua declaração e o gerador emite a multiplicação antes da
-soma. Os 53 casos comparados preservaram o comportamento observado após
-a revisão do scanner, do parser e do procedimento de compilação.
+soma. Os 174 casos da suíte passaram, e a comparação com a versão
+anterior mostrou que a ampliação do scanner só alterou os casos que
+usam as novas regras de identificadores e comentários.
 
 \subsection{Participação dos integrantes}
 
-\noindent\textbf{Enzo Baldinotti Ravanelli}\par
-\vspace{7mm}
-\hrule height 0.3pt
-\vspace{3mm}
+Os dois integrantes trabalharam em todas as etapas do projeto, do
+scanner à geração de código, passando pelos testes e pelo relatório.
+Além dessa participação conjunta, cada um ficou responsável por
+algumas tarefas específicas.
 
-\noindent\textbf{Thiago Sole Gomes}\par
-\vspace{7mm}
-\hrule height 0.3pt
+\medskip
+\noindent\textbf{Thiago Sole Gomes}
+\begin{itemize}
+  \item Criação do repositório no GitHub.
+  \item Implementação do scanner em Flex (\path{flex.l}).
+  \item Versão inicial do parser em Bison (\path{bison.y}) e do
+  cabeçalho \path{utils.h}.
+\end{itemize}
+
+\noindent\textbf{Enzo Baldinotti Ravanelli}
+\begin{itemize}
+  \item Versão quase final deste relatório.
+  \item Diagramas da AST gerados com o Graphviz.
+  \item Versão inicial do README.
+\end{itemize}
 
 \clearpage
 \phantomsection

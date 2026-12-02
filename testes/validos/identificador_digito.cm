@@ -1,0 +1,14 @@
+/* entrada: | saida: 2 7 9 */
+int valor2;
+void main(void) {
+    int while1;
+    int if2x;
+    int Int;
+    valor2 = 2;
+    while1 = 7;
+    if2x = valor2 + while1;
+    Int = 0;
+    if (Int == 0) output(valor2);
+    output(while1);
+    output(if2x);
+}

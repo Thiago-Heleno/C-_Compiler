@@ -1,0 +1,11 @@
+/* entrada: | saida: 3 5 */
+int meu_valor;
+int _aux;
+void main(void) {
+    int __;
+    meu_valor = 3;
+    _aux = 2;
+    __ = meu_valor + _aux;
+    output(meu_valor);
+    output(__);
+}

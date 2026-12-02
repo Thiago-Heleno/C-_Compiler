@@ -1,3 +1,0 @@
-/* linha 2: "valor2" */
-int valor2;
-void main(void) {}

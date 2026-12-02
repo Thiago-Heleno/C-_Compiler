@@ -1,4 +1,4 @@
-/* linha 3: "int8" */
+/* linha 3: inesperado "x" */
 void main(void) {
     int8 x;
 }
