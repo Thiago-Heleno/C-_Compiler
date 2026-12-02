@@ -62,8 +62,6 @@ O `PATH` acima vale para o terminal atual. Se abrir outro terminal, repita a def
 
 ### Compilar da pasta principal
 
-No mesmo terminal, entre na pasta `Compilador-C-Menos`, que contém o `README.md` e as pastas `makefile/` e `compilador/`. A partir dali, compile e execute um exemplo de aula.
-
 ```powershell
 mingw32-make -f makefile/Makefile
 .\build\cmenos.exe .\testesaula\tac1.c
