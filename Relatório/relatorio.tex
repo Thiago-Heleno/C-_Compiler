@@ -21,7 +21,7 @@
 }
 \usepackage[top=3cm,left=3cm,bottom=2cm,right=2cm,headheight=14pt]{geometry}
 \usepackage{setspace,fancyhdr,titlesec,indentfirst,needspace}
-\usepackage{booktabs,tabularx,graphicx,listings,caption}
+\usepackage{booktabs,tabularx,longtable,graphicx,listings,caption}
 \usepackage[round,authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
 
@@ -69,6 +69,11 @@
 }
 
 \newcommand{\codigo}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\apA}{\hyperref[ap:saida]{Apêndice A}}
+\newcommand{\apB}{\hyperref[ap:referencia]{Apêndice B}}
+\newcommand{\apC}{\hyperref[ap:funcoes]{Apêndice C}}
+\newcommand{\apD}{\hyperref[ap:versao]{Apêndice D}}
 \newcommand{\cmenos}{C\ensuremath{-}}
 \newcommand{\trecho}[4]{%
   \par\noindent
@@ -131,14 +136,14 @@ didática \cmenos. O compilador foi escrito em C99, com Flex para a análise
 léxica e Bison para a análise sintática. O parser monta uma árvore sintática
 abstrata, que é percorrida para resolver nomes, verificar tipos e gerar
 código intermediário de três endereços. A tabela de símbolos usa uma lista
-encadeada, com identificação do escopo de cada declaração. O relatório
-acompanha um programa de exemplo desde os tokens até a saída intermediária,
-apresenta sua árvore em um diagrama produzido pelo Graphviz e usa um
-segundo exemplo para explicar a passagem de parâmetros. A suíte
-de 174 casos, executada no Windows, passou e verificou programas válidos e
-diagnósticos léxicos, sintáticos e semânticos. A comparação com a versão
-anterior do compilador mostrou que só mudaram os 5 casos ligados às
-novas regras de identificadores e comentários.
+encadeada, com identificação do escopo de cada declaração. O texto descreve
+os tokens, a gramática, as estruturas de dados, as regras semânticas, os
+formatos das mensagens de erro e o conjunto de instruções do código
+intermediário, e traz uma referência de todas as funções do código-fonte.
+Dois programas de exemplo mostram a saída completa do compilador, e a
+divisão do trabalho entre os integrantes é discriminada por módulo. Uma suíte
+de 174 casos, executada no Windows, verifica programas válidos e diagnósticos
+léxicos, sintáticos e semânticos, e todos passaram.
 
 \medskip
 \noindent\textbf{Palavras-chave:} compiladores. análise sintática. árvore sintática
@@ -172,10 +177,55 @@ emitidas. O mesmo programa chama \codigo{output(x)} para que a suíte possa
 conferir o valor calculado. O programa \path{testes/validos/referencia.cm}
 mostra como inteiros e vetores são passados a funções.
 
+A Tabela~\ref{tab:requisitos} relaciona cada item do enunciado
+\citep{contreras} à parte do relatório que o documenta. Os apêndices
+reúnem as saídas completas dos dois exemplos (Apêndices A e B), a
+referência de todas as funções do código-fonte (Apêndice C) e a
+comparação com a versão anterior do scanner (Apêndice D).
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Requisitos do enunciado e seções que os documentam}
+  \label{tab:requisitos}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}Y@{}}
+    \toprule
+    Requisito & Onde está documentado \\
+    \midrule
+    Scanner com numeração de linhas e interrupção no erro léxico &
+      Seção~\ref{sec:scanner} e Seção~\ref{sec:erros} \\
+    Tabela de símbolos com nome, tipo e escopo &
+      Seção~\ref{sec:simbolos} \\
+    Parser, AST e recuperação de erros sintáticos &
+      Seções~\ref{sec:parser} e \ref{sec:ast} \\
+    Análise semântica: nomes não declarados, duplicidades, tipos,
+    \codigo{main}, \codigo{input} e \codigo{output} &
+      Seção~\ref{sec:semantica} \\
+    Mensagens de erro nos formatos exigidos &
+      Seção~\ref{sec:erros} \\
+    Código de três endereços sem otimização &
+      Seção~\ref{sec:tac} \\
+    Saída com tabela de símbolos, AST e TAC &
+      Seção~\ref{sec:arquitetura}, \apA{} e \apB{} \\
+    Exemplos de uso &
+      Seções~\ref{sec:arquitetura} e \ref{sec:exemplos} \\
+    Código-fonte, README, instruções e Makefile &
+      Seção~\ref{sec:arquitetura} \\
+    Documentação do código-fonte &
+      Seções~\ref{sec:scanner} a \ref{sec:tac} e \apC{} \\
+    Participação de cada membro &
+      Seção~\ref{sec:participacao} \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip
+  Fonte: elaborada pelos autores a partir do enunciado.
+\end{minipage}\par\smallskip
+
 \clearpage
 \section{DESENVOLVIMENTO}
 
 \subsection{Arquitetura e compilação}
+\label{sec:arquitetura}
 
 O Flex recebe \path{flex.l} e gera \path{lex.yy.c}. O Bison recebe
 \path{bison.y} e gera \path{bison.tab.c} e \path{bison.tab.h}. O cabeçalho
@@ -197,7 +247,73 @@ A tabela, a árvore e o TAC são emitidos após a validação. A tabela, os
 nós e o arquivo aberto são liberados tanto no caminho de sucesso quanto
 no caminho de erro após a abertura.
 
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Arquivos do projeto e suas responsabilidades}
+  \label{tab:arquivos}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}Y@{}}
+    \toprule
+    Arquivo & Responsabilidade \\
+    \midrule
+    \path{compilador/flex.l} &
+      Scanner: tokens, contagem de linhas, comentários e erros léxicos. \\
+    \path{compilador/bison.y} &
+      Gramática, construção da AST, recuperação de erros sintáticos,
+      mensagem de erro sintático e função \codigo{main}. \\
+    \path{compilador/utils.h} &
+      Tipos \codigo{Tipo}, \codigo{TipoNoAST}, \codigo{NoAST},
+      \codigo{ListaAST} e \codigo{Simbolo}, funções auxiliares
+      e protótipos entre os módulos. \\
+    \path{compilador/ast.c} &
+      Criação, impressão e liberação dos nós da AST. \\
+    \path{compilador/semantica.c} &
+      Tabela de símbolos e análise semântica. \\
+    \path{compilador/codigo.c} &
+      Geração do código de três endereços. \\
+    \path{makefile/Makefile} &
+      Geração do scanner e do parser e compilação com o GCC. \\
+    \path{testes/executar.py} &
+      Suíte de 174 casos. \\
+    \path{testes/tac.py} &
+      Interpretador do TAC usado pela suíte. \\
+    \path{testes/ast_para_dot.py} &
+      Converte a AST textual em um arquivo DOT do Graphviz. \\
+    \path{saidas/} &
+      Saídas geradas para os dois exemplos do relatório. \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip
+  Fonte: repositório do projeto.
+\end{minipage}\par\smallskip
+
+\paragraph{Requisitos e compilação.}
+A compilação exige Flex, Bison 3.6 ou superior (o arquivo
+\path{bison.y} exige essa versão com a diretiva \codigo{\%require}) e GCC com
+suporte a C99.
+O Python 3.9 ou superior só é necessário para a suíte de testes. Na raiz do
+repositório, os comandos abaixo geram \path{build/cmenos.exe} e compilam um
+programa de exemplo. No Linux, o Makefile usa \codigo{bison} e
+\codigo{flex}, e o executável se chama \path{build/cmenos}.
+
+\begin{lstlisting}[caption={Compilação e execução no Windows (PowerShell)},numbers=none,xleftmargin=1em]
+mingw32-make -f makefile/Makefile
+.\build\cmenos.exe .\testes\validos\estrutura.cm
+python -B .\testes\executar.py
+\end{lstlisting}
+
+\paragraph{Entrada e saída.}
+O executável recebe o caminho do fonte como único argumento. Sem
+argumento, ele procura \path{exemplo.txt} no diretório corrente. Para um
+fonte válido, a saída padrão recebe, nesta ordem, as seções
+\codigo{---- TABELA DE SIMBOLOS ----}, \codigo{---- AST ----} e
+\codigo{---- CODIGO INTERMEDIARIO ----}, e o código de saída é 0. Para um
+fonte com erro, as mensagens vão para a saída de erro, nada é escrito na
+saída padrão e o código de saída é 1. O \apA{} e o \apB{} reproduzem duas
+saídas completas.
+
 \subsection{Scanner}
+\label{sec:scanner}
 
 O scanner de \path{flex.l} transforma caracteres em tokens para
 \codigo{yyparse}. Por exemplo, as regras de \codigo{int} e \codigo{void}
@@ -232,6 +348,65 @@ Na linha 4 de \path{estrutura.cm}, o scanner reconhece nesta ordem
 \codigo{T\_ID(x)}, \codigo{T\_ASSIGN}, \codigo{T\_INT(1)}, \codigo{T\_MAIS},
 \codigo{T\_INT(2)}, \codigo{T\_MULT}, \codigo{T\_INT(3)} e \codigo{T\_SEMI}.
 
+A Tabela~\ref{tab:tokens} lista todos os tokens, na ordem em que
+\codigo{\%token} os declara. Os dois tokens com valor, \codigo{T\_ID} e
+\codigo{T\_INT}, carregam o lexema ou o número em \codigo{yylval}. O fim do
+arquivo é devolvido como o token de código 0, que o Bison chama de
+\codigo{YYEOF}.
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Tokens reconhecidos pelo scanner}
+  \label{tab:tokens}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.2cm}Y@{}}
+    \toprule
+    Categoria & Tokens & Lexemas \\
+    \midrule
+    Identificador & \codigo{T\_ID} &
+      letra ou \codigo{\_}, seguida de letras, dígitos ou \codigo{\_} \\
+    Número & \codigo{T\_INT} &
+      dígitos decimais, até \codigo{INT\_MAX} \\
+    Palavras reservadas &
+      \codigo{T\_IF} \codigo{T\_ELSE} \codigo{T\_KW\_INT} \codigo{T\_VOID}
+      \codigo{T\_RETURN} \codigo{T\_WHILE} &
+      \codigo{if} \codigo{else} \codigo{int} \codigo{void}
+      \codigo{return} \codigo{while} \\
+    Relacionais &
+      \codigo{T\_LE} \codigo{T\_LT} \codigo{T\_GE} \codigo{T\_GT}
+      \codigo{T\_EQ} \codigo{T\_NE} &
+      \codigo{<=} \codigo{<} \codigo{>=} \codigo{>} \codigo{==}
+      \codigo{!=} \\
+    Atribuição e aritméticos &
+      \codigo{T\_ASSIGN} \codigo{T\_MAIS} \codigo{T\_MENOS}
+      \codigo{T\_MULT} \codigo{T\_DIV} &
+      \codigo{=} \codigo{+} \codigo{-} \codigo{*} \codigo{/} \\
+    Delimitadores &
+      \codigo{T\_LPAR} \codigo{T\_RPAR} \codigo{T\_LBRACK}
+      \codigo{T\_RBRACK} \codigo{T\_LBRACE} \codigo{T\_RBRACE}
+      \codigo{T\_SEMI} \codigo{T\_COMMA} &
+      \codigo{(} \codigo{)} \codigo{[} \codigo{]} \codigo{\{}
+      \codigo{\}} \codigo{;} \codigo{,} \\
+    Descartados & nenhum &
+      espaços, tabulações, \codigo{\textbackslash r}, quebras de linha
+      (que incrementam a contagem) e comentários \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip
+  Fonte: \path{compilador/bison.y} e \path{compilador/flex.l}.
+\end{minipage}\par\smallskip
+
+Qualquer entrada fora dessa tabela é um erro léxico. O scanner trata
+três casos: um número maior que \codigo{INT\_MAX}, uma sequência de
+letras, dígitos, sublinhados e bytes UTF-8 que não forma identificador nem
+número (como \codigo{2abc} e \codigo{ação}) e qualquer outro caractere
+isolado (como \codigo{@}, \codigo{!} sozinho ou \codigo{\&}). Nos três
+casos, \codigo{falha\_lexica} imprime o diagnóstico no formato da
+Seção~\ref{sec:erros}, marca \codigo{erro\_lexico} e devolve 0 a
+\codigo{yylex}, que o parser lê como fim de entrada. Por isso a
+compilação para no primeiro erro léxico, como o enunciado exige, e o
+parser não acrescenta um erro sintático decorrente dele.
+
 Para cada token, \codigo{YY\_USER\_ACTION} preenche \codigo{yylloc} com
 a linha corrente, que o parser pode recuperar ao construir um nó.
 Antes de reconhecer o primeiro token, \codigo{pula\_bom} consome a marca
@@ -258,11 +433,65 @@ a linha de abertura. O indicador \codigo{erro\_lexico} faz com que o
 compilador trate a interrupção do scanner como falha da compilação.
 
 \subsection{Parser}
+\label{sec:parser}
 
 Em \path{bison.y}, as produções definem a ordem e a combinação dos tokens
 da linguagem. O símbolo inicial \codigo{programa} transforma a lista de
 declarações em uma raiz \codigo{AST\_PROGRAMA}. Cada redução pode executar
 uma ação em C para criar um nó ou devolver uma lista já construída.
+
+O Código~\ref{cod:gramatica} resume a gramática implementada, em notação
+EBNF simplificada. Os terminais entre aspas são os tokens da
+Tabela~\ref{tab:tokens}, \codigo{ID} é \codigo{T\_ID} e \codigo{NUM} é
+\codigo{T\_INT}. A gramática segue o Apêndice A de \citet{louden}, com duas
+diferenças de forma. As listas de declarações locais e de comandos não
+aceitam a regra vazia. Em vez disso, \codigo{composto\_decl} tem quatro
+alternativas, uma para cada combinação de listas presentes. Com isso, o
+estado logo após \codigo{\{} já aceita \codigo{error ";"}, e um erro no primeiro
+token do bloco é recuperado dentro do próprio bloco. A segunda diferença é
+que o operador relacional não se encadeia: \codigo{a < b < c} é um erro
+sintático, porque \codigo{simples\_expressao} aceita no máximo um operador
+relacional.
+
+\begin{lstlisting}[caption={Gramática do compilador (derivada de \texttt{bison.y})},label={cod:gramatica},literate={->}{{$\rightarrow$}}{2},numbers=none,xleftmargin=1em,basicstyle=\ttfamily\scriptsize\linespread{1}\selectfont]
+programa            -> declaracao_lista
+declaracao_lista    -> declaracao_lista declaracao | declaracao
+declaracao          -> var_declaracao | fun_declaracao | error ";"
+var_declaracao      -> tipo_especificador ID ";"
+                     | tipo_especificador ID "[" NUM "]" ";"
+tipo_especificador  -> "int" | "void"
+fun_declaracao      -> tipo_especificador ID "(" params ")" composto_decl
+                     | tipo_especificador ID "(" error ")" composto_decl
+params              -> param_lista | "void"
+param_lista         -> param_lista "," param | param
+param               -> tipo_especificador ID
+                     | tipo_especificador ID "[" "]"
+composto_decl       -> "{" "}"
+                     | "{" local_declaracoes "}"
+                     | "{" statement_lista "}"
+                     | "{" local_declaracoes statement_lista "}"
+local_declaracoes   -> local_declaracoes var_declaracao | var_declaracao
+statement_lista     -> statement_lista statement | statement
+statement           -> expressao_decl | composto_decl | selecao_decl
+                     | iteracao_decl | retorno_decl | error ";"
+expressao_decl      -> expressao ";" | ";"
+selecao_decl        -> "if" "(" expressao ")" statement
+                     | "if" "(" expressao ")" statement "else" statement
+iteracao_decl       -> "while" "(" expressao ")" statement
+retorno_decl        -> "return" ";" | "return" expressao ";"
+expressao           -> var "=" expressao | simples_expressao
+var                 -> ID | ID "[" expressao "]"
+simples_expressao   -> soma_expressao relacional soma_expressao
+                     | soma_expressao
+relacional          -> "<=" | "<" | ">" | ">=" | "==" | "!="
+soma_expressao      -> soma_expressao "+" termo | soma_expressao "-" termo
+                     | termo
+termo               -> termo "*" fator | termo "/" fator | fator
+fator               -> "(" expressao ")" | var | ativacao | NUM
+ativacao            -> ID "(" args ")"
+args                -> arg_lista | (vazio)
+arg_lista           -> arg_lista "," expressao | expressao
+\end{lstlisting}
 
 \trecho{compilador/bison.y}{37}{57}{Tipos dos valores e declaração dos tokens}
 
@@ -301,6 +530,33 @@ Isso associa o \codigo{else} ao \codigo{if} mais próximo. A produção
 alternativas esperadas e a linha. Um erro recuperado continua contando
 como falha, embora o parser possa localizar outros erros no arquivo.
 
+\trecho{compilador/bison.y}{323}{338}{Emissão da mensagem de erro sintático}
+
+Com a opção \codigo{parse.error custom}, o Bison chama a função
+\codigo{yyreport\_syntax\_error} em vez de montar o texto padrão. A opção
+\codigo{parse.lac full} confirma, antes de listar as alternativas, quais
+tokens o parser aceitaria de fato naquele estado. Assim, a lista
+\emph{esperado} não contém tokens que levariam a outro erro logo em seguida.
+A função não imprime nada quando o scanner já registrou um erro léxico.
+O token inesperado é o texto corrente de \codigo{yytext}, ou
+\emph{fim de arquivo} no fim da entrada. A linha vem de
+\codigo{yypcontext\_location}.
+
+A recuperação usa três pontos de sincronização: a regra
+\codigo{declaracao} com \codigo{error} seguido de ponto e vírgula, a regra
+\codigo{statement} com a mesma forma e a regra de função com \codigo{error}
+entre os parênteses da lista de parâmetros. Depois de um erro,
+o Bison descarta tokens até encontrar o sincronizador. A ação
+\codigo{yyerrok} reabilita imediatamente a emissão de mensagens, sem o
+silêncio de três tokens que o Bison aplica por padrão.
+O terceiro ponto pula o resto da lista de parâmetros, mas ainda
+analisa o corpo da função, o que evita um erro falso na chave de fechamento.
+Os nós descartados na recuperação entram na lista de alocações, e o
+\codigo{\%destructor} de \codigo{<id>} libera os lexemas que o parser
+abandona. O \emph{dangling else} não deixa conflito pendente, porque
+\codigo{\%prec} o resolve. Na verificação final, o Bison executado com
+\codigo{-Wall -Werror} não acusou conflitos.
+
 \subsection{Árvore sintática abstrata}
 \label{sec:ast}
 
@@ -318,6 +574,62 @@ primeira declaração local e \codigo{filho[1]} aponta para o primeiro
 comando. \codigo{ListaAST} guarda o primeiro e o último elemento para
 que \codigo{anexa\_no} acrescente novos nós em ordem sem percorrer
 a lista inteira.
+
+Os demais campos de \codigo{NoAST} são: \codigo{tipo}, que escolhe um dos
+14 tipos de nó da Tabela~\ref{tab:nos}; \codigo{tipo\_declarado}, com
+\codigo{int} ou \codigo{void} em declarações; \codigo{linha}, a linha usada nos
+diagnósticos; \codigo{numero}, o valor de um literal ou o tamanho de um vetor;
+\codigo{nome}, o identificador; \codigo{operador}, o texto do operador;
+\codigo{vetor}, marca declarações e parâmetros de vetor;
+\codigo{entre\_parenteses}, marca uma expressão escrita entre parênteses;
+\codigo{constante}, marca uma expressão de valor conhecido na análise
+semântica; e \codigo{simbolo}, a declaração a que um uso foi ligado. O tipo
+\codigo{Tipo} tem os valores \codigo{TIPO\_INT}, \codigo{TIPO\_VOID},
+\codigo{TIPO\_INT\_ARRAY} (vetor de inteiros) e \codigo{TIPO\_ERRO}, que a
+análise semântica usa para propagar um erro já relatado.
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Tipos de nó da AST e uso de \texttt{filho}}
+  \label{tab:nos}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Y@{}}
+    \toprule
+    Tipo de nó & Conteúdo \\
+    \midrule
+    \codigo{AST\_PROGRAMA} & \codigo{filho[0]}: primeira declaração global. \\
+    \codigo{AST\_DECLARACAO} &
+      \codigo{nome}, \codigo{tipo\_declarado}; \codigo{vetor} e \codigo{numero}
+      (tamanho) quando é vetor. \\
+    \codigo{AST\_FUNCAO} &
+      \codigo{nome}, \codigo{tipo\_declarado}; \codigo{filho[0]}: primeiro
+      parâmetro; \codigo{filho[1]}: bloco. \\
+    \codigo{AST\_PARAMETRO} &
+      \codigo{nome}, \codigo{tipo\_declarado}; \codigo{vetor} para \codigo{int a[]}. \\
+    \codigo{AST\_BLOCO} &
+      \codigo{filho[0]}: primeira declaração local; \codigo{filho[1]}:
+      primeiro comando. \\
+    \codigo{AST\_IF} &
+      \codigo{filho[0]}: condição; \codigo{filho[1]}: ramo verdadeiro;
+      \codigo{filho[2]}: ramo falso, se existir. \\
+    \codigo{AST\_WHILE} &
+      \codigo{filho[0]}: condição; \codigo{filho[1]}: corpo. \\
+    \codigo{AST\_RETURN} & \codigo{filho[0]}: valor, se existir. \\
+    \codigo{AST\_VAZIO} & comando \codigo{;}, sem filhos. \\
+    \codigo{AST\_ATRIBUICAO} &
+      \codigo{filho[0]}: destino (variável); \codigo{filho[1]}: expressão. \\
+    \codigo{AST\_OPERADOR} &
+      \codigo{operador}; \codigo{filho[0]} e \codigo{filho[1]}: operandos. \\
+    \codigo{AST\_VARIAVEL} &
+      \codigo{nome}; \codigo{filho[0]}: índice, se for acesso a vetor. \\
+    \codigo{AST\_CHAMADA} &
+      \codigo{nome}; \codigo{filho[0]}: primeiro argumento. \\
+    \codigo{AST\_NUMERO} & \codigo{numero}: valor do literal. \\
+    \bottomrule
+  \end{tabularx}
+  \par\smallskip
+  Fonte: \path{compilador/utils.h} e \path{compilador/bison.y}.
+\end{minipage}\par\smallskip
 
 \trecho{compilador/ast.c}{7}{18}{Criação e registro de um nó}
 
@@ -348,12 +660,38 @@ explica a sequência de instruções discutida na
 Seção~\ref{sec:tac}.
 
 \subsection{Tabela de símbolos}
+\label{sec:simbolos}
 
 Em \path{utils.h}, cada \codigo{Simbolo} guarda uma referência ao nó da
 declaração, o número do escopo e o ponteiro \codigo{prox} para o próximo
 símbolo. O tipo e a linha podem ser lidos da própria declaração. O
 primeiro símbolo da lista é acessado por \codigo{cabeca.prox}, e
 \codigo{ultimo} aponta para a cauda.
+
+\trecho{compilador/utils.h}{38}{44}{Registro de um símbolo}
+
+Os três dados que o enunciado exige ficam assim: o \emph{nome} é
+\codigo{declaracao->nome}, o \emph{tipo} sai de \codigo{tipo\_variavel}
+(\codigo{int}, \codigo{void} ou \codigo{int[]}) e o \emph{escopo} combina
+\codigo{escopo}, \codigo{funcao} e \codigo{bloco}. O campo \codigo{escopo} é um
+inteiro único por escopo. O escopo global é o 0, e cada função e cada bloco
+interno recebem o próximo número, na ordem em que a análise os encontra.
+O campo \codigo{funcao} guarda o nome da função que contém o escopo, ou
+\codigo{NULL} no escopo global. O campo \codigo{bloco} vale 1 quando o símbolo
+pertence a um bloco interno e 0 quando pertence ao escopo global ou ao bloco
+externo da função. Durante a análise, uma estrutura \codigo{Escopo}
+(\codigo{id}, \codigo{funcao} e o ponteiro \codigo{pai}) forma a cadeia de
+escopos visíveis. Essa cadeia faz o papel de uma pilha de escopos: cada
+nível fica na pilha de chamadas da análise recursiva e aponta para o nível
+que o contém.
+
+\trecho{compilador/semantica.c}{5}{9}{Cadeia de escopos usada na análise}
+
+A listagem final tem cinco colunas: \codigo{Nome}, \codigo{Tipo},
+\codigo{Categoria} (\codigo{var}, \codigo{funcao} ou \codigo{parametro}),
+\codigo{Linha} e \codigo{Escopo}. A coluna de escopo mostra \codigo{global},
+\codigo{f()} para os símbolos do bloco externo da função \codigo{f} e
+\codigo{f()/blocoN} para os de um bloco interno de número \codigo{N}.
 
 \trecho{compilador/semantica.c}{40}{54}{Inserção no fim da lista encadeada de símbolos}
 
@@ -377,6 +715,7 @@ permite ao gerador distinguir variáveis com o mesmo nome em escopos
 diferentes.
 
 \subsection{Análise semântica}
+\label{sec:semantica}
 
 \codigo{analisa\_programa} percorre as declarações na ordem do fonte.
 Uma função fica disponível antes da análise do seu corpo, o que permite
@@ -418,9 +757,132 @@ pode retornar de dentro do corpo ou continuar em execução. O fluxo
 desse laço nunca alcança o comando seguinte. A análise também considera
 condições constantes de \codigo{if}, ramos \codigo{if/else} e dois \codigo{if}
 consecutivos que testam a mesma variável com \codigo{==} e \codigo{!=}
-contra o mesmo literal. A análise ainda pode rejeitar uma função
-que sempre retorna quando isso depende de outras combinações, como
-\codigo{x < 0} seguido de \codigo{x >= 0} em dois \codigo{if} separados.
+contra o mesmo literal.
+
+Essa análise de fluxo é conservadora e tem uma limitação conhecida: ela
+não reconhece outras combinações de condições complementares. Em
+\codigo{if (x < 0) return 0; if (x >= 0) return 1;}, a função sempre
+retorna, mas o compilador a rejeita com a mensagem \emph{funcao int pode
+terminar sem retornar um inteiro}. O programador resolve o caso com um
+\codigo{return} final ou com um \codigo{else}. A mesma regra rejeita
+\codigo{while (x) return 1;} e \codigo{if (0) return 1;}. O teste
+\path{testes/semanticos/retornos_nao_reconhecidos.cm} documenta esses casos.
+
+A Tabela~\ref{tab:verificacoes} reúne todas as verificações da análise e a
+mensagem que cada uma emite. A análise não para no primeiro erro: ela
+acumula os diagnósticos e propaga \codigo{TIPO\_ERRO} para as expressões que
+dependem de uma subexpressão inválida, o que evita mensagens em cascata.
+\codigo{analisa\_programa} devolve falso se algum erro foi registrado, e a
+impressão da tabela, da AST e do TAC não ocorre.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{9.3cm}@{}}
+  \caption{Verificações semânticas e mensagens emitidas}\label{tab:verificacoes}\\
+  \toprule
+  Verificação & Mensagem (motivo) \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Verificação & Mensagem (motivo) \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Nome declarado duas vezes no mesmo escopo &
+    \codigo{declaracao duplicada no mesmo escopo} \\
+  Uso de nome sem declaração visível (variável, vetor ou função) &
+    \codigo{nao declarado neste ponto} \\
+  Variável ou parâmetro do tipo \codigo{void} &
+    \codigo{variavel ou parametro nao pode ser void} \\
+  Vetor com tamanho zero &
+    \codigo{tamanho do vetor deve ser positivo} \\
+  Chamada de algo que não é função &
+    \codigo{nao e uma funcao} \\
+  Função usada como variável &
+    \codigo{funcao usada como variavel} \\
+  Índice de tipo diferente de \codigo{int} &
+    \codigo{indice deve ser inteiro} \\
+  Indexação de nome que não é vetor &
+    \codigo{nao e um vetor} \\
+  Operandos de atribuição, aritmética ou relação que não são
+  \codigo{int} (inclui vetor sem índice e chamada \codigo{void}) &
+    \codigo{operandos devem ser inteiros} \\
+  Divisor constante igual a zero &
+    \codigo{divisao por zero} \\
+  Condição de \codigo{if} ou \codigo{while} que não é \codigo{int} &
+    \codigo{condicao deve ser inteira} \\
+  Argumento de tipo diferente do parâmetro, ou vetor entre parênteses &
+    \codigo{tipo de argumento incompativel com o parametro} \\
+  Número de argumentos diferente do número de parâmetros &
+    \codigo{quantidade de argumentos incorreta} \\
+  \codigo{return} com valor em função \codigo{void} &
+    \codigo{funcao void nao pode retornar expressao} \\
+  \codigo{return} sem valor ou com valor não inteiro em função \codigo{int} &
+    \codigo{funcao int deve retornar um inteiro} \\
+  Caminho de uma função \codigo{int} que chega ao fim sem retornar &
+    \codigo{funcao int pode terminar sem retornar um inteiro} \\
+  Vetor sem índice usado fora de argumento de vetor &
+    \codigo{vetor sem indice fora de argumento de vetor} \\
+  Última declaração diferente de \codigo{void main(void)} &
+    \codigo{a ultima declaracao deve ser void main(void)} \\
+\end{longtable}
+\noindent{\small Fonte: \path{compilador/semantica.c}.}\par\smallskip
+
+As regras mínimas do enunciado para \codigo{main}, \codigo{input} e
+\codigo{output} ficam assim. \codigo{main} deve ser a última declaração
+do programa, com tipo \codigo{void} e sem parâmetros. Como as demais
+funções, ela só pode ser chamada depois de declarada, o que inclui a chamada
+recursiva dentro do próprio corpo. \codigo{input} e \codigo{output} existem
+sem declaração e ocupam a linha 0 da tabela. Redeclarar qualquer uma
+delas no escopo global é uma declaração duplicada, e declarar uma variável
+com esse nome dentro de uma função é permitido, como em qualquer
+sombreamento. Os testes
+\path{builtins_redefinidos.cm}, \path{builtin_como_variavel.cm} e
+\path{main_posicao.cm}, em \path{testes/semanticos}, exercitam essas
+regras.
+
+\subsection{Mensagens de erro}
+\label{sec:erros}
+
+O enunciado define um formato para cada fase. O compilador os segue, com
+aspas duplas ASCII em torno do texto e uma explicação entre parênteses
+nas mensagens semânticas. Todas as mensagens vão para a saída de erro,
+sempre com o número da linha, e o programa termina com código 1.
+
+\begin{lstlisting}[caption={Formato das mensagens de erro},numbers=none,xleftmargin=1em,basicstyle=\ttfamily\scriptsize\linespread{1}\selectfont]
+ERRO LEXICO: "<lexema>" - LINHA: <n>
+ERRO SINTATICO: token inesperado "<token>", esperado "<t1>" ou "<t2>" ... - LINHA: <n>
+ERRO SEMANTICO: <categoria> "<nome>" - LINHA: <n> (<motivo>)
+\end{lstlisting}
+
+No erro léxico, \codigo{<lexema>} é o texto que o scanner não aceitou. Para
+um comentário sem fechamento, o lexema é \codigo{/*} e a linha é a da
+abertura. No erro sintático, \codigo{<token>} é o texto do token que o
+parser encontrou, e a lista de esperados usa os nomes da
+Tabela~\ref{tab:tokens} (\codigo{identificador} e \codigo{numero} para
+\codigo{T\_ID} e \codigo{T\_INT}). No erro semântico,
+\codigo{<categoria>} é \codigo{identificador} para nomes, \codigo{operador}
+para operações e atribuições e \codigo{comando} para \codigo{if} e
+\codigo{while}. O motivo é o texto da Tabela~\ref{tab:verificacoes}.
+
+\begin{lstlisting}[caption={Mensagens reais emitidas pelo compilador},numbers=none,xleftmargin=1em,basicstyle=\ttfamily\scriptsize\linespread{1}\selectfont]
+ERRO LEXICO: "@" - LINHA: 3
+ERRO LEXICO: "/*" - LINHA: 3
+ERRO SINTATICO: token inesperado ";", esperado "identificador" ou "numero" ou "(" - LINHA: 3
+ERRO SINTATICO: token inesperado "}", esperado ";" - LINHA: 4
+ERRO SEMANTICO: identificador "x" - LINHA: 4 (nao declarado neste ponto)
+ERRO SEMANTICO: operador "/" - LINHA: 2 (divisao por zero)
+ERRO SEMANTICO: comando "if" - LINHA: 3 (condicao deve ser inteira)
+\end{lstlisting}
+
+As fases se comportam de modo diferente diante de um erro. O erro léxico
+interrompe a compilação no primeiro caso, porque o scanner devolve fim de
+entrada. O erro sintático é recuperado, e o parser continua até o fim do
+arquivo para relatar os demais, em ordem de linha. A análise semântica só
+começa se a fase anterior terminou sem erros, e ela relata todos os erros
+que encontra, na ordem em que percorre o programa. Nenhuma saída parcial de
+tabela, AST ou TAC é impressa quando existe um erro. A suíte confere a
+categoria, a linha e um trecho do motivo de cada diagnóstico, e confere que a
+quantidade de mensagens é exatamente a esperada.
 
 \subsection{Geração de código intermediário}
 \label{sec:tac}
@@ -467,6 +929,72 @@ for negativo, o desvio leva a \codigo{trap indice\_negativo}, que
 interrompe a execução. Essa interrupção é verificada em
 \path{testes/validos/indice_negativo.cm}.
 
+A Tabela~\ref{tab:tac} descreve todas as instruções do TAC. Os
+temporários \codigo{t1}, \codigo{t2}, \ldots{} são numerados em sequência
+para o programa inteiro e nunca são reutilizados. Os rótulos
+\codigo{L1}, \codigo{L2}, \ldots{} seguem a mesma regra. Uma variável é escrita
+como \codigo{nome@n}, em que \codigo{n} é o número do escopo da sua
+declaração, e isso separa variáveis de mesmo nome em escopos distintos.
+Os operadores relacionais produzem 1 para verdadeiro e 0 para falso, e a
+divisão é inteira, com truncamento em direção a zero, como em C99.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{10.1cm}@{}}
+  \caption{Instruções do código de três endereços}\label{tab:tac}\\
+  \toprule
+  Instrução & Significado \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Instrução & Significado \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \codigo{func f} \ldots{} \codigo{endfunc} &
+    Início e fim do código da função \codigo{f}. \\
+  \codigo{global x@0} ou \codigo{global v@0[n]} &
+    Declara uma variável global ou um vetor global de \codigo{n} posições. \\
+  \codigo{local x@n} ou \codigo{local v@n[k]} &
+    Declara uma variável local ou um vetor local de \codigo{k} posições. \\
+  \codigo{param x@n} &
+    Parâmetro inteiro, recebido por valor. \\
+  \codigo{paramref a@n} &
+    Parâmetro vetor, recebido por referência. \\
+  \codigo{t1 = 5} &
+    Carrega um literal inteiro em um temporário. \\
+  \codigo{t1 = x@n} ou \codigo{t1 = v@n[t2]} &
+    Lê uma variável ou um elemento de vetor. \\
+  \codigo{x@n = t1} ou \codigo{v@n[t2] = t1} &
+    Grava uma variável ou um elemento de vetor. \\
+  \codigo{t3 = t1 op t2} &
+    Operação binária. \codigo{op} é \codigo{+}, \codigo{-}, \codigo{*},
+    \codigo{/}, \codigo{<}, \codigo{<=}, \codigo{>}, \codigo{>=},
+    \codigo{==} ou \codigo{!=}. \\
+  \codigo{ifz t1 goto Lk} &
+    Desvia para \codigo{Lk} se \codigo{t1} é zero. \\
+  \codigo{goto Lk} e \codigo{Lk:} &
+    Desvio incondicional e definição de um rótulo. \\
+  \codigo{ifneg t1 goto indice\_negativo} &
+    Desvia para a interrupção se o índice \codigo{t1} é negativo. \\
+  \codigo{indice\_negativo:} e \codigo{trap indice\_negativo} &
+    Rótulo e interrupção da execução. Aparecem uma única vez, no fim do
+    código, e só se o programa indexa algum vetor. \\
+  \codigo{arg t1} &
+    Empilha o valor de um argumento inteiro. \\
+  \codigo{argref a@n} &
+    Empilha a referência a um vetor. \\
+  \codigo{call f, k} ou \codigo{t1 = call f, k} &
+    Chama \codigo{f} com os últimos \codigo{k} argumentos empilhados. A
+    forma com destino aparece quando \codigo{f} devolve \codigo{int}. \\
+  \codigo{t1 = input} &
+    Lê um inteiro da entrada. \\
+  \codigo{output t1} &
+    Escreve o inteiro \codigo{t1} na saída. \\
+  \codigo{return} e \codigo{return t1} &
+    Encerra a função, sem valor ou devolvendo \codigo{t1}. \\
+\end{longtable}
+\noindent{\small Fonte: \path{compilador/codigo.c}.}\par\smallskip
+
 \subsection{Exemplo de passagem de parâmetros}
 
 Para chamadas de funções, o gerador usa \codigo{arg} para passar
@@ -474,6 +1002,15 @@ inteiros por valor, \codigo{argref} para passar vetores por referência e
 \codigo{call} para fazer a chamada. Na função chamada, \codigo{param}
 recebe um valor inteiro e \codigo{paramref} recebe uma referência ao
 vetor original.
+
+\trecho{compilador/codigo.c}{23}{54}{Geração de uma chamada de função}
+
+\codigo{gera\_chamada} trata \codigo{input} e \codigo{output} à parte, porque
+não têm corpo no TAC. Para as demais funções, um argumento que é o nome de um
+vetor sem índice gera \codigo{argref}, e qualquer outro gera o código da
+expressão seguido de \codigo{arg}. Só funções \codigo{int} recebem um
+temporário de resultado, e a chamada informa a quantidade de argumentos
+para que o interpretador retire da pilha apenas os da chamada corrente.
 
 O gerador avalia os argumentos da esquerda para a direita. Em
 \codigo{par(i, i = 1)}, que aparece em
@@ -492,9 +1029,12 @@ de \codigo{muda}. Assim, \codigo{a[0] = n;} grava \codigo{4} em
 \codigo{v[0]} e a soma de \codigo{8} por meio de \codigo{b[0]}
 atualiza o mesmo elemento para \codigo{12}. Já \codigo{n = 0;}
 só altera a cópia local de \codigo{muda}. Ao final, a suíte verifica
-que \codigo{main} imprime \codigo{12} e \codigo{4}, nessa ordem.
+que \codigo{main} imprime \codigo{12} e \codigo{4}, nessa ordem. O
+\apB{} traz a tabela de símbolos, a AST e o TAC
+completos desse programa.
 
 \subsection{Exemplos, diagnósticos e testes}
+\label{sec:exemplos}
 
 \noindent
 \begin{minipage}{\linewidth}
@@ -557,36 +1097,13 @@ efeito dos desvios e das chamadas, além do conteúdo impresso pelo
 compilador.
 
 Os testes foram executados no Windows. Na versão final, os
-\textbf{174 testes passaram}, com GCC 4.7.2 e Bison 3.8.2. A compilação com \codigo{-Wall -Wextra} no
-GCC e \codigo{-Wall -Werror} no Bison terminou sem avisos. Para conferir
-o efeito das novas regras do scanner, os 174 casos também foram
-executados com o compilador da versão anterior, e os códigos de saída,
-\textit{stdout} e \textit{stderr} foram comparados byte a byte. Só
-mudaram os 5 casos que exercitam as regras novas, listados na
-Tabela~\ref{tab:diferencas}.
-
-\noindent
-\begin{minipage}{\linewidth}
-  \centering\small\singlespacing
-  \captionof{table}{Casos cujo resultado mudou com as novas regras do scanner}
-  \label{tab:diferencas}
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Caso & Versão anterior & Versão atual \\
-    \midrule
-    \path{validos/underscore.cm} & rejeitado & compila \\
-    \path{validos/identificador_digito.cm} & rejeitado & compila \\
-    \path{validos/comentario_de_linha.cm} & rejeitado & compila \\
-    \path{validos/comentarios_traicoeiros.cm} & rejeitado & compila \\
-    \path{sintaticos/digito_apos_palavra_chave.cm} & erro léxico em \codigo{int8} & erro sintático em \codigo{x} \\
-    \bottomrule
-  \end{tabular}
-  \par\smallskip
-  Fonte: execução da suíte com as duas versões do compilador.
-\end{minipage}\par\smallskip
-
-\noindent A mesma fonte executada com as extensões \codigo{.cm} e \codigo{.txt}
-produziu saídas idênticas.
+\textbf{174 testes passaram}, com GCC 4.7.2 e Bison 3.8.2. A compilação com
+\codigo{-Wall -Wextra} no GCC e \codigo{-Wall -Werror} no Bison terminou sem
+avisos. A ampliação do scanner (identificadores com dígitos e sublinhados e
+comentários \codigo{//}) foi conferida contra a versão anterior do
+compilador, e só mudaram os 5 casos que exercitam as regras novas, listados
+no \apD{}. A mesma fonte executada com as extensões
+\codigo{.cm} e \codigo{.txt} produziu saídas idênticas.
 
 Os 18 programas de teste fornecidos em aula, na pasta
 \path{testesaula}, também foram compilados. Os 7 programas válidos
@@ -595,6 +1112,44 @@ escopos e os desvios esperados. Os 11 inválidos foram rejeitados na
 fase e na linha do erro. Em \path{lex1.c}, o erro é sintático, e não
 léxico, porque \cmenos{} não permite inicializar uma variável na
 declaração.
+
+\subsection{Decisões de projeto e limitações}
+\label{sec:limitacoes}
+
+As decisões abaixo decorrem da gramática do Apêndice A de \citet{louden} ou
+da estratégia de verificação descrita nas seções anteriores. Os arquivos
+citados ficam em \path{testes/}.
+
+\begin{itemize}
+  \item Uma função só pode ser chamada depois de declarada, pois a
+  linguagem não tem protótipos. Uma chamada antecipada é um erro
+  semântico (\path{semanticos/chamada_antecipada.cm}).
+  \item As declarações locais precedem os comandos em cada bloco. Uma
+  declaração depois de um comando é um erro sintático
+  (\path{sintaticos/declaracao_tardia.cm}).
+  \item Não há inicialização na declaração, operador unário nem
+  tamanho de vetor que não seja um literal positivo. Os testes
+  \path{inicializacao.cm}, \path{menos_unario.cm}, \path{tamanho_negativo.cm}
+  e \path{tamanho_expressao.cm} registram esses erros sintáticos. Um
+  valor negativo se escreve como \codigo{0 - 7}.
+  \item O TAC testa só o limite inferior de um índice. O limite superior
+  fica a cargo do programa, como no livro de \citet{louden}.
+  \item A análise de retorno é conservadora (Seção~\ref{sec:semantica}) e pode
+  rejeitar uma função que sempre retorna.
+  \item A avaliação de constantes serve apenas aos diagnósticos, como o
+  divisor nulo. A AST e o TAC conservam cada operação, conforme o
+  requisito de geração sem otimização.
+  \item A recuperação sintática usa os pontos da Seção~\ref{sec:parser}.
+  Um erro fora deles pode fazer o parser descartar mais código do que o
+  necessário antes de retomar a análise.
+  \item Caracteres acentuados só são aceitos dentro de comentários. Em
+  qualquer outro lugar, eles são um erro léxico.
+  \item A tabela de símbolos é uma lista encadeada com busca linear, o que
+  basta para programas do tamanho dos exemplos do projeto.
+  \item As extensões léxicas (identificadores com dígitos e sublinhados e
+  comentários \codigo{//}) vão além do Apêndice A de \citet{louden} e estão
+  documentadas na Seção~\ref{sec:scanner}.
+\end{itemize}
 
 \clearpage
 \section{CONCLUSÃO}
@@ -605,31 +1160,48 @@ precedência na estrutura da árvore, a análise semântica liga os usos de
 \codigo{x} à sua declaração e o gerador emite a multiplicação antes da
 soma. O exemplo de passagem de parâmetros mostra que as alterações
 no vetor chegam ao chamador, enquanto o inteiro é recebido como uma
-cópia. Os 174 casos da suíte passaram, e a comparação com a versão
-anterior mostrou que a ampliação do scanner só alterou os casos que
-usam as novas regras de identificadores e comentários.
+cópia. Os 174 casos da suíte passaram, e as mensagens de erro dos três
+tipos seguem os formatos do enunciado (Seção~\ref{sec:erros}). As limitações
+conhecidas estão na Seção~\ref{sec:limitacoes}.
 
 \subsection{Participação dos integrantes}
+\label{sec:participacao}
 
 Os dois integrantes trabalharam em todas as etapas do projeto, do
-scanner à geração de código, passando pelos testes e pelo relatório.
-Além dessa participação conjunta, cada um ficou responsável por
-algumas tarefas específicas.
+scanner à geração de código, passando pelos testes e pelo relatório. Além dessa participação conjunta, cada
+um ficou responsável pelas partes abaixo, conforme o histórico de commits do
+repositório.
 
 \medskip
 \noindent\textbf{Thiago Sole Gomes}
 \begin{itemize}
-  \item Criação do repositório no GitHub.
-  \item Implementação do scanner em Flex (\path{flex.l}).
-  \item Versão inicial do parser em Bison (\path{bison.y}) e do
-  cabeçalho \path{utils.h}.
+  \item Criação do repositório no GitHub e do esqueleto inicial do projeto.
+  \item Implementação do scanner em Flex (\path{flex.l}), incluindo a
+  ampliação para identificadores com dígitos e sublinhados e para
+  comentários de linha, com os casos de teste dessas regras.
+  \item Versão inicial do parser em Bison (\path{bison.y}), com as regras
+  da gramática, e do cabeçalho \path{utils.h}, com as funções de lista
+  encadeada e de apoio à análise semântica.
+  \item Conversor da AST textual para DOT (\path{testes/ast_para_dot.py}).
+  \item Compilação dos 18 programas de teste das aulas (\path{testesaula}) e
+  correção dos erros que eles revelaram, com casos léxicos, sintáticos e
+  semânticos acrescentados à suíte (\path{testes/executar.py}).
+  \item Material da apresentação, complemento do relatório e correções do
+  README e das instruções de recompilação com o Makefile.
 \end{itemize}
 
 \noindent\textbf{Enzo Baldinotti Ravanelli}
 \begin{itemize}
-  \item Versão quase final deste relatório.
-  \item Diagramas da AST gerados com o Graphviz.
-  \item Versão inicial do README.
+  \item Versão final da construção e impressão da AST (\path{ast.c}), da
+  análise semântica com a tabela de símbolos (\path{semantica.c}) e do gerador
+  de código de três endereços (\path{codigo.c}).
+  \item Padronização do parser e integração das fases na função
+  \codigo{main}.
+  \item Interpretador de TAC e executor da suíte de testes
+  (\path{testes/tac.py} e \path{testes/executar.py}).
+  \item Makefile, estrutura de entrega do repositório e pacote final.
+  \item Redação do relatório, diagramas da AST gerados com o Graphviz e
+  versão inicial do README.
 \end{itemize}
 
 \clearpage
@@ -661,4 +1233,201 @@ endereços emitidos pelo compilador para o exemplo do relatório.
 \lstinputlisting[basicstyle=\ttfamily\footnotesize\linespread{1}\selectfont,
   firstline=2,xleftmargin=0pt]{../saidas/estrutura.txt}
 \noindent{\small Fonte: saída registrada em \path{saidas/estrutura.txt}.}
+
+\clearpage
+\section*{APÊNDICE B \textendash{} SAÍDA COMPLETA DO EXEMPLO DE PASSAGEM DE PARÂMETROS}
+\phantomsection
+\addcontentsline{toc}{section}{APÊNDICE B \textendash{} SAÍDA COMPLETA DO EXEMPLO DE PASSAGEM DE PARÂMETROS}
+\label{ap:referencia}
+\noindent
+A listagem reproduz a tabela de símbolos, a árvore e o código de três
+endereços emitidos para \path{testes/validos/referencia.cm}, o programa
+discutido na seção sobre passagem de parâmetros.
+
+\lstinputlisting[basicstyle=\ttfamily\footnotesize\linespread{1}\selectfont,
+  firstline=2,xleftmargin=0pt]{../saidas/referencia.txt}
+\noindent{\small Fonte: saída registrada em \path{saidas/referencia.txt}.}
+
+\clearpage
+\section*{APÊNDICE C \textendash{} REFERÊNCIA DAS FUNÇÕES DO CÓDIGO-FONTE}
+\phantomsection
+\addcontentsline{toc}{section}{APÊNDICE C \textendash{} REFERÊNCIA DAS FUNÇÕES DO CÓDIGO-FONTE}
+\label{ap:funcoes}
+\noindent
+A tabela descreve cada função dos arquivos em \path{compilador/} e do
+interpretador de TAC. As funções marcadas como \emph{estática} são
+internas ao arquivo. As demais são declaradas em \path{utils.h} e usadas
+pelas outras fases.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{10.4cm}@{}}
+  \caption{Funções do código-fonte}\label{tab:funcoes}\\
+  \toprule
+  Função & Descrição \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Função & Descrição \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{2}{@{}l}{\textbf{\path{flex.l}}} \\*
+  \codigo{pula\_bom} (estática) &
+    Consome a marca BOM UTF-8 no início do arquivo. Se ela não existe,
+    rebobina a entrada. \\
+  \codigo{falha\_lexica} (estática) &
+    Imprime \codigo{ERRO LEXICO} com o lexema e a linha, marca
+    \codigo{erro\_lexico} e devolve 0, que encerra a leitura. \\
+  \codigo{YY\_USER\_ACTION} (macro) &
+    Grava a linha corrente em \codigo{yylloc} a cada token. \\
+  \codigo{YY\_USER\_INIT} (macro) &
+    Chama \codigo{pula\_bom} antes do primeiro token. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{bison.y}}} \\*
+  \codigo{anexa\_no} (estática) &
+    Acrescenta um nó ao fim de uma \codigo{ListaAST} em tempo constante e
+    ignora nós nulos, que são os de produções com erro. \\
+  \codigo{novo\_no\_binario} (estática) &
+    Cria um nó \codigo{AST\_OPERADOR} com o operador e os dois operandos. \\
+  \codigo{nome\_token} (estática) &
+    Devolve o nome legível de um token para a lista de esperados. \\
+  \codigo{yyreport\_syntax\_error} (estática) &
+    Imprime \codigo{ERRO SINTATICO} com o token encontrado, os esperados e a
+    linha. Não imprime se houve erro léxico. \\
+  \codigo{yyerror} &
+    Mensagem genérica do Bison para falhas que não são erros de sintaxe. \\
+  \codigo{main} &
+    Abre o arquivo, executa o parser, a análise semântica e as saídas, libera
+    a memória e devolve 0 ou 1. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{utils.h}}} \\*
+  \codigo{aloca} (inline) &
+    Aloca memória zerada e encerra o programa se a alocação falha. \\
+  \codigo{tipo\_para\_str} (inline) &
+    Converte um \codigo{Tipo} em \codigo{int}, \codigo{void},
+    \codigo{int[]} ou \codigo{erro}. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{ast.c}}} \\*
+  \codigo{novo\_no} &
+    Aloca um nó, preenche tipo, linha e filhos e o registra na lista de
+    alocações. \\
+  \codigo{nova\_declaracao} &
+    Cria um nó de declaração, função ou parâmetro com tipo e nome. \\
+  \codigo{imprime\_ast} &
+    Imprime a árvore com recuo de dois espaços por nível e percorre as listas
+    pelo campo \codigo{proximo}. \\
+  \codigo{libera\_ast} &
+    Libera todos os nós alocados e seus nomes, inclusive os descartados na
+    recuperação de erros. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{semantica.c}}} \\*
+  \codigo{erro} (estática) &
+    Imprime \codigo{ERRO SEMANTICO} com categoria, nome, linha e motivo, e
+    conta o erro. \\
+  \codigo{tipo\_variavel} (estática) &
+    Devolve \codigo{TIPO\_INT\_ARRAY} para vetores e o tipo declarado nos
+    demais casos. \\
+  \codigo{busca\_simbolo} (estática) &
+    Procura um nome em um escopo específico, com busca linear. \\
+  \codigo{insere\_simbolo} (estática) &
+    Rejeita duplicidade no escopo, acrescenta o símbolo ao fim da lista e o liga
+    à declaração. \\
+  \codigo{busca\_simbolo\_visivel} (estática) &
+    Procura um nome do escopo corrente até o global, liga o uso ao símbolo e
+    relata nome não declarado. \\
+  \codigo{declara\_variavel} (estática) &
+    Rejeita tipo \codigo{void} e vetor de tamanho zero e insere o símbolo. \\
+  \codigo{calcula\_constante} (estática) &
+    Avalia um operador com operandos constantes, para os diagnósticos. \\
+  \codigo{verifica\_chamada} (estática) &
+    Resolve a função, confere a quantidade e o tipo dos argumentos e devolve o
+    tipo de retorno. \\
+  \codigo{verifica\_expressao} (estática) &
+    Devolve o tipo de uma expressão e relata índices, operandos e divisores
+    inválidos. \\
+  \codigo{variavel\_comparada} (estática) &
+    Extrai a variável escalar e o literal de uma comparação simples. \\
+  \codigo{condicoes\_complementares} (estática) &
+    Detecta \codigo{==} e \codigo{!=} sobre a mesma variável e o mesmo
+    literal. \\
+  \codigo{verifica\_bloco} (estática) &
+    Declara as variáveis locais, verifica os comandos e indica se o fluxo pode
+    continuar até o fim do bloco. \\
+  \codigo{verifica\_comando} (estática) &
+    Verifica um comando, abre o escopo de um bloco interno e indica se o fluxo
+    continua depois dele. \\
+  \codigo{analisa\_programa} &
+    Registra \codigo{input} e \codigo{output}, percorre as declarações,
+    confere \codigo{main} e devolve verdadeiro se não houve erros. \\
+  \codigo{imprime\_lista} &
+    Imprime a tabela de símbolos. \\
+  \codigo{libera\_lista} &
+    Libera os símbolos da lista. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{codigo.c}}} \\*
+  \codigo{imprime\_variavel} (estática) &
+    Escreve uma variável como \codigo{nome@escopo}. \\
+  \codigo{gera\_indice} (estática) &
+    Gera o índice de um vetor e o teste \codigo{ifneg}. \\
+  \codigo{gera\_chamada} (estática) &
+    Gera \codigo{input}, \codigo{output} ou uma chamada com \codigo{arg} e
+    \codigo{argref}. \\
+  \codigo{gera\_expressao} (estática) &
+    Gera uma expressão e devolve o número do temporário com o resultado. \\
+  \codigo{gera\_declaracao} (estática) &
+    Emite \codigo{global}, \codigo{local}, \codigo{param} ou
+    \codigo{paramref}. \\
+  \codigo{gera\_comando} (estática) &
+    Gera blocos, \codigo{if}, \codigo{while}, \codigo{return} e expressões como
+    comandos. \\
+  \codigo{gera\_codigo} &
+    Percorre as declarações globais e as funções e emite o rótulo final de
+    índice negativo, se algum vetor é indexado. \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textbf{\path{testes/tac.py} e \path{testes/executar.py}}} \\*
+  \codigo{executar} &
+    Interpreta o TAC com a entrada dada e devolve a lista de valores de
+    \codigo{output}. Levanta \codigo{Interrupcao} em um \codigo{trap}. \\
+  \codigo{divisao} &
+    Divisão inteira com truncamento em direção a zero. \\
+  \codigo{declara} &
+    Cria a posição de memória de uma variável ou de um vetor. \\
+  \codigo{verifica} &
+    Compila um caso, confere código de saída, diagnósticos ou saída do TAC
+    conforme o comentário do arquivo. \\
+\end{longtable}
+\noindent{\small Fonte: arquivos do repositório.}\par\smallskip
+
+\clearpage
+\section*{APÊNDICE D \textendash{} COMPARAÇÃO COM A VERSÃO ANTERIOR DO SCANNER}
+\phantomsection
+\addcontentsline{toc}{section}{APÊNDICE D \textendash{} COMPARAÇÃO COM A VERSÃO ANTERIOR DO SCANNER}
+\label{ap:versao}
+\noindent
+O scanner foi ampliado depois de uma primeira versão que seguia o Apêndice A
+de \citet{louden} à risca, com identificadores formados só por letras e sem
+comentários de linha. Os 174 casos da suíte foram executados com as duas
+versões do compilador, e os códigos de saída, a saída padrão e a saída de
+erro foram comparados byte a byte. Só mudaram os 5 casos da
+Tabela~\ref{tab:diferencas}, todos ligados às regras novas.
+
+\noindent
+\begin{minipage}{\linewidth}
+  \centering\small\singlespacing
+  \captionof{table}{Casos cujo resultado mudou com as novas regras do scanner}
+  \label{tab:diferencas}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Caso & Versão anterior & Versão atual \\
+    \midrule
+    \path{validos/underscore.cm} & rejeitado & compila \\
+    \path{validos/identificador_digito.cm} & rejeitado & compila \\
+    \path{validos/comentario_de_linha.cm} & rejeitado & compila \\
+    \path{validos/comentarios_traicoeiros.cm} & rejeitado & compila \\
+    \path{sintaticos/digito_apos_palavra_chave.cm} & erro léxico em \codigo{int8} & erro sintático em \codigo{x} \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  Fonte: execução da suíte com as duas versões do compilador.
+\end{minipage}\par\smallskip
 \end{document}
